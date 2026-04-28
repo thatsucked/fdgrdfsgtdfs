@@ -1,1 +1,4666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title></title>
+  <style>
+    /* Hide everything except the Launch button before login */
+    body.prelogin #authScreen,
+    body.prelogin #app {
+      display: none !important;
+    }
 
+    * { box-sizing: border-box; margin:0; padding:0; }
+
+    :root {
+      --bg: #000;
+      --bg-hover: #181818;
+      --accent: #fff;
+      --accent-soft: #a8a8a8;
+      --accent-strong: #f5f5f5;
+      --radius-lg: 999px;
+      --transition-fast: 0.18s ease-out;
+      --transition-med: 0.25s ease;
+      --sidebar-width: 72px;
+      --sidebar-width-expanded: 240px;
+      --nav-item-height: 44px;
+      --blur-bg: 18px;
+      --font-main: system-ui, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background: var(--bg);
+      color: var(--accent);
+      display:flex;
+      width: 100vw;
+      min-width: 0;
+      height:100vh;
+      overflow:hidden;
+    }
+
+    /* PRE-LOGIN LOCKDOWN */
+    body.prelogin * {
+      pointer-events: none;
+    }
+#chatMessages {
+  position: relative;
+  overflow-x: hidden !important;
+  word-wrap: break-word;
+}
+
+#chatMessagesInner {
+  padding-bottom: 60px;
+}
+
+.typing-indicator {
+  position: sticky;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: #d7d7d7;
+  padding: 0;
+  background: rgba(24, 24, 24, 0.9);
+  border-radius: 999px;
+  border: none;
+  box-shadow: 0 0 24px rgba(0,0,0,0.25);
+}
+
+.typing-indicator .typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d7d7d7;
+  opacity: 0.4;
+  animation: typing-dot-bounce 1.2s infinite ease-in-out;
+}
+
+.typing-indicator .typing-dot:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.typing-indicator .typing-dot:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.typing-indicator .typing-dot:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+@keyframes typing-dot-bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40% { transform: translateY(-3px); opacity: 1; }
+}
+
+    #launchBtn {
+      pointer-events: auto !important;
+    }
+
+    /* LAUNCH BUTTON DESIGN */
+    .launch-button {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 18px 42px;
+      font-size: 20px;
+      font-weight: bold;
+      border: none;
+      border-radius: 50px;
+      background: #1db954;
+      color: #000;
+      cursor: pointer;
+      z-index: 20000;
+      box-shadow: 0 0 12px #1db954, 0 0 24px #1db95455;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      animation: pulseGlow 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 12px #1db954, 0 0 24px #1db95455; }
+      50% { box-shadow: 0 0 20px #1db954, 0 0 40px #1db95488; }
+      100% { box-shadow: 0 0 12px #1db954, 0 0 24px #1db95455; }
+    }
+
+    .launch-button:hover {
+      transform: translate(-50%, -50%) scale(1.06);
+      box-shadow: 0 0 25px #1db954, 0 0 50px #1db954aa;
+    }
+
+    /* Remove the invisible logo block */
+    .logo {
+      display: none !important;
+    }
+
+    .search-bar {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: none;
+      background: #181818;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .nav-section h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #666;
+      margin-bottom: 0;
+      padding: 0 12px;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      margin-top: 16px;
+      height: 0;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .sidebar:hover .nav-section h3 {
+      opacity: 1;
+      margin-bottom: 8px;
+      height: auto;
+    }
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+      position: relative;
+}
+
+
+    .app {
+      display: flex;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      flex-direction: row;
+      position: relative;
+    }
+
+    /* Sidebar container */
+    #sidebarNav {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      transition: gap 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 100%;
+    }
+
+    .sidebar:hover #sidebarNav {
+      gap: 0;
+    }
+
+    .collapse-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 22px;
+      cursor: pointer;
+      margin-bottom: 12px;
+      padding: 6px;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+
+    .collapse-btn:hover {
+      opacity: 0.8;
+    }
+
+    .sidebar-control-dropdown {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      bottom: 100%;
+      left: 0;
+      right: 0;
+      background: #181818;
+      border: 1px solid #333;
+      border-radius: 6px;
+      display: none;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+
+    .dropdown-menu.show {
+      display: block;
+    }
+
+    .dropdown-item {
+      padding: 10px 12px;
+      color: #fff;
+      cursor: pointer;
+      transition: background .25s ease;
+      font-size: 14px;
+    }
+
+    .dropdown-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .dropdown-item.active {
+      background: rgba(29, 185, 84, 0.2);
+      color: #1db954;
+    }
+
+    #layoutToggleBtn {
+      display: none !important;
+    }
+
+    .main-header {
+      padding:20px;
+      border-bottom:1px solid #282828;
+      display:flex;
+      align-items:center;
+      justify-content:flex-start;
+    }
+    .main-header-text {
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+    .main-header h1 {
+      font-size:24px;
+    }
+    .main-header p {
+      font-size:13px;
+      color:#b3b3b3;
+    }
+
+   .main-content {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 20px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+    .modal {
+      position:fixed;
+      top:0;
+      left:0;
+      width:100vw;
+      height:100vh;
+      background:rgba(0,0,0,0.7);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      visibility:hidden;
+      opacity:0;
+      transition:0.2s;
+      z-index:9000;
+    }
+    .modal.active {
+      visibility:visible;
+      opacity:1;
+    }
+    .modal-box {
+      background:#181818;
+      padding:20px;
+      border-radius:8px;
+      width:300px;
+    }
+    .modal-box input {
+      width:100%;
+      padding:8px;
+      border:none;
+      border-radius:6px;
+      margin-bottom:12px;
+      background:#282828;
+      color:#fff;
+    }
+/* WIDGET GRID */
+.widget-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  padding: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+/* WIDGET BASE STYLE */
+.widget {
+  background: rgba(24, 24, 24, 0.9);
+  border: 1px solid #2a2a2a;
+  border-radius: 14px;
+  padding: 16px;
+  position: relative;
+  transition: transform .2s ease, box-shadow .2s ease;
+  backdrop-filter: blur(6px);
+}
+
+/* HOVER ANIMATION */
+.widget:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+}
+
+/* RESIZE HANDLE */
+.widget-resize {
+  width: 14px;
+  height: 14px;
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  cursor: nwse-resize;
+  background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+  border-radius: 4px;
+  opacity: 0.8;
+}
+
+/* BUTTON ANIMATIONS */
+.btn-animated {
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.btn-animated:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 12px rgba(139,92,246,0.5);
+}
+
+.btn-animated:active {
+  transform: scale(0.95);
+}
+
+    /* AUTH OVERLAY + HIDDEN CLASS */
+    .hidden {
+      display:none !important;
+    }
+    #authScreen {
+      position:fixed;
+      inset:0;
+      background:radial-gradient(circle at top, rgba(139,92,246,0.2), #000);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:10000;
+      padding:20px;
+    }
+    #authBox {
+      background:#111;
+      border-radius:12px;
+      padding:24px 28px;
+      width:100%;
+      max-width:360px;
+      box-shadow:0 20px 40px rgba(0,0,0,0.6);
+    }
+    #authBox h1 {
+      font-size:24px;
+      margin-bottom:4px;
+    }
+    #authBox p {
+      font-size:13px;
+      color:#aaa;
+      margin-bottom:18px;
+    }
+    .field-label {
+      font-size:12px;
+      color:#aaa;
+      margin-bottom:4px;
+      margin-top:10px;
+    }
+    .auth-input {
+      width:100%;
+      padding:10px 12px;
+      border-radius:6px;
+      border:1px solid #333;
+      background:#181818;
+      color:#fff;
+      font-size:14px;
+      outline:none;
+    }
+    .auth-input:focus {
+      border-color:#8B5CF6;
+    }
+    .auth-buttons {
+      display:flex;
+      gap:8px;
+      margin-top:16px;
+    }
+    .btn {
+      border:none;
+      border-radius:999px;
+      padding:9px 14px;
+      font-size:13px;
+      cursor:pointer;
+      font-weight:500;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+      color:#fff;
+    }
+    .btn-secondary {
+      background:#333;
+      color:#fff;
+    }
+    .auth-error {
+      margin-top:10px;
+      font-size:12px;
+      color:#f87171;
+      min-height:16px;
+    }
+    .forgot-password-link {
+      margin-top:12px;
+      text-align:center;
+    }
+    .forgot-password-link a {
+      font-size:12px;
+      color:#8B5CF6;
+      text-decoration:none;
+      cursor:pointer;
+      transition:color 0.2s ease;
+    }
+    .forgot-password-link a:hover {
+      color:#a78bfa;
+      text-decoration:underline;
+    }
+    .forgot-password-overlay {
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.8);
+      display:none;
+      justify-content:center;
+      align-items:center;
+      z-index:10001;
+      padding:20px;
+    }
+    .forgot-password-overlay.active {
+      display:flex;
+    }
+    .forgot-password-box {
+      background:#111;
+      border-radius:12px;
+      padding:24px 28px;
+      width:100%;
+      max-width:360px;
+      box-shadow:0 20px 40px rgba(0,0,0,0.6);
+    }
+    .forgot-password-box h2 {
+      font-size:20px;
+      margin-bottom:12px;
+    }
+    .forgot-password-box p {
+      font-size:12px;
+      color:#aaa;
+      margin-bottom:16px;
+    }
+    .reset-method-tabs {
+      display:flex;
+      gap:8px;
+      margin-bottom:16px;
+      border-bottom:1px solid #333;
+    }
+    .reset-method-tab {
+      padding:10px 12px;
+      background:none;
+      border:none;
+      color:#aaa;
+      cursor:pointer;
+      font-size:13px;
+      border-bottom:2px solid transparent;
+      transition:all 0.2s ease;
+    }
+    .reset-method-tab.active {
+      color:#8B5CF6;
+      border-bottom-color:#8B5CF6;
+    }
+    .reset-method-tab:hover {
+      color:#fff;
+    }
+    .reset-method-content {
+      display:none;
+    }
+    .reset-method-content.active {
+      display:block;
+    }
+
+    /* Friend / chat UI bits */
+    .playlist-row { /* reused style for generic rows */
+      background:#181818;
+      padding:12px;
+      border-radius:6px;
+      margin-bottom:10px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+/* GRID SIZES */
+.widget.xs { grid-column: span 1; grid-row: span 1; }
+.widget.s  { grid-column: span 1; grid-row: span 2; }
+.widget.m  { grid-column: span 2; grid-row: span 2; }
+.widget.l  { grid-column: span 3; grid-row: span 2; }
+.widget.xl { grid-column: 1 / -1; grid-row: span 3; }
+.widget {
+  position: relative;
+  user-select: none;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.widget.dragging {
+  opacity: 0.7;
+  transform: scale(1.03);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  z-index: 999;
+}
+/* WIDGET HEADER */
+.widget-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.widget-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.widget-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* SETTINGS BUTTON */
+.widget-gear {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.widget-gear:hover {
+  opacity: 1;
+  transform: rotate(20deg);
+}
+
+/* REMOVE BUTTON */
+.widget-remove {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.widget-remove:hover {
+  opacity: 1;
+  transform: scale(1.2);
+}
+
+/* WIDGET BODY */
+.widget-body {
+  padding-top: 6px;
+}
+
+/* SETTINGS PANEL */
+.widget-settings-panel {
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 10px;
+  display: none;
+}
+
+.widget-settings-panel.active {
+  display: block;
+}
+
+/* BUTTON ANIMATIONS */
+.btn-animated {
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.btn-animated:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 12px rgba(139,92,246,0.5);
+}
+
+.btn-animated:active {
+  transform: scale(0.95);
+}
+
+/* TOPBAR MODE - Unused, kept for backwards compatibility */
+body.topbar-mode .app {
+  flex-direction: column;
+}
+body.topbar-mode .sidebar {
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+}
+
+body.topbar-mode .sidebar {
+  width: 100%;
+  height: 64px;
+  flex-direction: row;
+  align-items: center;
+  padding: 0 10px;
+  gap: 10px;
+  overflow-x: auto;
+}
+
+body.topbar-mode .sidebar .nav-section {
+  flex-direction: row;
+  flex: 1;
+  gap: 10px;
+  align-items: center;
+  overflow-x: auto;
+}
+
+body.topbar-mode .nav-item {
+  flex-direction: row;
+  padding: 8px 12px;
+  min-width: auto;
+}
+
+body.topbar-mode #sidebarNav.collapsed {
+  width: auto;
+}
+
+body.topbar-mode #sidebarNav.collapsed .nav-item {
+  width: auto;
+  height: auto;
+  padding: 8px 12px;
+  margin: 0;
+  border-radius: 12px;
+}
+
+body.topbar-mode #sidebarNav.collapsed .nav-label {
+  opacity: 1;
+  height: auto;
+  margin: 0 0 0 8px;
+  overflow: visible;
+  pointer-events: auto;
+}
+
+body.topbar-mode .nav-item .nav-label {
+  margin-top: 0;
+  margin-left: 8px;
+}
+
+body.topbar-mode .nav-item .nav-icon {
+  width: 20px;
+  height: 20px;
+}
+
+body.topbar-mode .main {
+  height: calc(100vh - 64px);
+}
+
+body.topbar-mode .collapse-btn:not(#layoutToggleBtn),
+body.topbar-mode .btn-secondary.btn-animated {
+  display: none;
+}
+/* Hide Chatling everywhere unless AI view is active */
+body:not(.ai-active) [data-id="8273582981"],
+body:not(.ai-active) iframe[src*="chatling.ai"],
+body:not(.ai-active) div[id^="chatling"],
+body:not(.ai-active) div[class*="chatling"] {
+  display: none !important;
+}
+html, body {
+  max-width: 100%;
+  overflow-x: hidden !important;
+}
+/* --- APP SIDEBAR --- */
+.sidebar-container {
+  width: var(--sidebar-width);
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 9999;
+  overflow: hidden;
+  transition: width var(--transition-med);
+  background: rgba(0,0,0,0.92);
+  backdrop-filter: blur(var(--blur-bg));
+  border-right: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-container:not(.force-collapsed):hover {
+  width: var(--sidebar-width-expanded);
+}
+
+.sidebar-container.force-collapsed:hover {
+  width: var(--sidebar-width);
+}
+
+.sidebar {
+  height: 100%;
+  padding: 32vh 8px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 8px;
+  background: transparent;
+}
+
+/* NAV ITEMS */
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--nav-item-height);
+  padding: 0 10px;
+  border-radius: var(--radius-lg);
+  color: var(--accent-soft);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.nav-item:hover {
+  background: var(--bg-hover);
+  color: var(--accent-strong);
+}
+
+.nav-item:hover .nav-icon {
+  stroke: var(--accent-strong);
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ICON */
+.nav-icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  flex-grow: 0;
+  stroke: var(--accent-soft);
+  stroke-width: 1.8;
+  transition: stroke var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+/* LABEL */
+.nav-label {
+  position: absolute;
+  left: 48px;
+  opacity: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity var(--transition-med), transform var(--transition-med), color var(--transition-fast);
+  transform: translateX(-6px);
+  color: var(--accent-soft);
+}
+
+.sidebar-container:not(.force-collapsed):hover .nav-label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.sidebar-container.force-collapsed:hover .nav-label {
+  opacity: 0;
+  transform: translateX(-6px);
+}
+
+.nav-item.active {
+  background: transparent;
+  color: #8B5CF6;
+}
+
+.nav-item.active .nav-icon {
+  stroke: #8B5CF6;
+  background: transparent;
+  box-shadow: none;
+}
+
+.nav-item.active .nav-label {
+  color: #8B5CF6;
+  font-weight: 700;
+}
+
+.sidebar-container:not(.force-collapsed):hover .nav-item.active {
+  background: transparent;
+}
+#notificationsPanel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 420px;
+  height: 100vh;
+  background: rgba(0,0,0,0.95);
+  backdrop-filter: blur(12px);
+  border-right: 1px solid rgba(255,255,255,0.08);
+  padding: 20px;
+  transform: translateX(-100%);
+  transition: transform .35s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 99999;
+  overflow-y: auto;
+}
+
+#notificationsPanel.active {
+  transform: translateX(0);
+}
+
+#notificationsList > div {
+  padding: 10px 0;
+  border-bottom: 1px solid #222;
+  font-size: 14px;
+}
+
+#profilePanel {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.95);
+  width: 1200px;
+  height: 590px;
+  max-width: 90vw;
+  max-height: 90vh;
+  background: rgba(0,0,0,0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 20px;
+  z-index: 99999;
+  overflow-y: auto;
+  opacity: 0;
+  visibility: hidden;
+  transition: transform .35s cubic-bezier(0.4, 0, 0.2, 1), opacity .35s cubic-bezier(0.4, 0, 0.2, 1), visibility .35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#profilePanel.active {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+  visibility: visible;
+}
+
+#profilePanelContent {
+  width: 100%;
+}
+/* NOTIFICATIONS OVERLAY */
+#notificationOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 9998;
+}
+
+#notificationOverlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* NOTIFICATIONS PANEL */
+#notificationsPanel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 380px;
+  height: 100vh;
+  background: #111;
+  border-right: 1px solid #2a2a2a;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.4);
+  transform: translateX(-100%);
+  transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+  display: flex;
+  flex-direction: column;
+  z-index: 99999;
+  overflow-y: auto;
+}
+
+#notificationsPanel.active {
+  transform: translateX(0);
+}
+
+.notif-header {
+  padding: 20px;
+  font-size: 22px;
+  font-weight: 600;
+  border-bottom: 1px solid #2a2a2a;
+  flex-shrink: 0;
+}
+
+#notificationsList {
+  padding: 15px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* NOTIFICATION ITEM */
+.notif {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  border-radius: 12px;
+  transition: background 0.2s;
+  cursor: pointer;
+  margin-bottom: 10px;
+  background: #181818;
+}
+
+.notif:hover {
+  background: #222;
+}
+
+.notif img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  margin-right: 12px;
+  object-fit: cover;
+}
+
+.notif p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.3;
+  color: #ddd;
+}
+
+.notif p b {
+  color: #fff;
+}
+
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+</head>
+<body>
+
+<!-- PRE-LOGIN LAUNCH BUTTON -->
+<button id="launchBtn" class="launch-button">
+  Launch
+</button>
+
+<!-- LOGIN SCREEN -->
+<div id="authScreen">
+  <div id="authBox">
+    <h1>Sign in to continue</h1>
+    <p></p>
+
+    <div class="field-label">Email</div>
+    <input id="emailInput" class="auth-input" type="email" placeholder="you@example.com" />
+
+    <div class="field-label">Password</div>
+    <input id="passwordInput" class="auth-input" type="password" placeholder="At least 6 characters" />
+
+    <div class="auth-buttons">
+      <button id="loginBtn" class="btn btn-primary">Log in</button>
+      <button id="signupBtn" class="btn btn-secondary">Sign up</button>
+    </div>
+
+    <div class="forgot-password-link">
+      <a id="forgotPasswordLink">Forgot Password?</a>
+    </div>
+
+    <div id="authError" class="auth-error"></div>
+  </div>
+</div>
+
+<!-- Security Questions Setup Modal -->
+<div class="modal" id="securityQuestionsModal">
+  <div class="modal-box" style="width:380px;max-width:90vw;">
+    <h3 style="margin-bottom:8px;">Set Up Security Questions</h3>
+    <p style="font-size:12px;color:#aaa;margin-bottom:16px;">These help you recover your account if you forget your password.</p>
+   
+    <div style="margin-bottom:12px;">
+      <div class="field-label">Question 1</div>
+      <select id="securityQ1" class="auth-input" style="background:#282828;cursor:pointer;">
+        <option value="">Select a question...</option>
+        <option value="What is your mother's maiden name?">What is your mother's maiden name?</option>
+        <option value="What is the name of your first pet?">What is the name of your first pet?</option>
+        <option value="What city were you born in?">What city were you born in?</option>
+        <option value="What is your favorite movie?">What is your favorite movie?</option>
+        <option value="What is your favorite book?">What is your favorite book?</option>
+      </select>
+      <input id="securityA1" class="auth-input" type="text" placeholder="Your answer" style="margin-top:8px;" />
+    </div>
+   
+    <div style="margin-bottom:12px;">
+      <div class="field-label">Question 2</div>
+      <select id="securityQ2" class="auth-input" style="background:#282828;cursor:pointer;">
+        <option value="">Select a question...</option>
+        <option value="What is your favorite color?">What is your favorite color?</option>
+        <option value="What is your favorite food?">What is your favorite food?</option>
+        <option value="What was your childhood nickname?">What was your childhood nickname?</option>
+        <option value="What is the name of the street you grew up on?">What is the name of the street you grew up on?</option>
+        <option value="What is your favorite sports team?">What is your favorite sports team?</option>
+      </select>
+      <input id="securityA2" class="auth-input" type="text" placeholder="Your answer" style="margin-top:8px;" />
+    </div>
+   
+    <div style="display:flex;gap:8px;">
+      <button id="saveSecurityQBtn" class="btn btn-primary" style="flex:1;">Save & Continue</button>
+      <button id="skipSecurityQBtn" class="btn btn-secondary" style="flex:1;">Skip</button>
+    </div>
+    <div id="securityQError" class="auth-error"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="app hidden">
+<div id="notificationOverlay"></div>
+<div id="notificationsPanel">
+  <div class="notif-header">Notifications</div>
+  <div id="notificationsList"></div>
+</div>
+<div id="profilePanel">
+  <div id="profilePanelContent"></div>
+</div>
+<div class="sidebar-container">
+  <div class="sidebar">
+
+    <div class="logo">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"></circle>
+      </svg>
+      <span></span>
+    </div>
+
+    <div class="nav-section" id="sidebarNav">
+
+      <div class="nav-item" id="navHome" title="Home">
+        <svg class="nav-icon" viewBox="0 0 24 24">
+          <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+        </svg>
+        <span class="nav-label">Home</span>
+      </div>
+
+      <div class="nav-item" id="navProfile" title="Profile">
+        <svg class="nav-icon" viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
+        </svg>
+        <span class="nav-label">Profile</span>
+      </div>
+      <div class="nav-item" id="navNotifications" title="Notifications">
+  <svg class="nav-icon" viewBox="0 0 24 24">
+    <path d="M12 22a2 2 0 0 0 2-2H10a2 2 0 0 0 2 2zm6-6V11a6 6 0 1 0-12 0v5L4 18v1h16v-1l-2-2z"/>
+  </svg>
+  <span class="nav-label">Notifications</span>
+</div>
+
+      <div class="nav-item" id="navSocial" title="Social">
+        <svg class="nav-icon" viewBox="0 0 24 24">
+          <path d="M4 4h16v12H5l-1 4z" />
+        </svg>
+        <span class="nav-label">Social</span>
+      </div>
+
+      <div class="nav-item" id="navAI" title="AI">
+        <svg class="nav-icon" viewBox="0 0 24 24">
+          <rect x="3" y="7" width="18" height="12" rx="4" />
+          <circle cx="9" cy="13" r="2" />
+          <circle cx="15" cy="13" r="2" />
+          <path d="M12 3v4" />
+        </svg>
+        <span class="nav-label">AI</span>
+      </div>
+
+      <div class="nav-item" id="navMap" title="Map">
+        <svg class="nav-icon" viewBox="0 0 24 24">
+          <path d="M12 2l7 4v12l-7 4-7-4V6z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        <span class="nav-label">Map</span>
+      </div>
+
+      <div class="nav-item" id="logoutBtn" title="Log out">
+        <svg class="nav-icon" viewBox="0 0 24 24">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <path d="M16 17l5-5-5-5" />
+          <path d="M21 12H9" />
+        </svg>
+        <span class="nav-label">Log out</span>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+  <div class="main">
+    <div class="main-header">
+      <div class="main-header-text">
+        <h1 id="mainTitle">Profile</h1>
+        <p id="mainSubtitle">Your account, friends, and chats.</p>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <div id="songsGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal" id="editProfileModal">
+  <div class="modal-box">
+    <h3>Edit Profile</h3>
+    <input id="editUsername" placeholder="Username">
+    <textarea id="editBio" placeholder="Bio"
+      style="width:100%;margin-top:8px;min-height:60px;
+             border:none;border-radius:6px;background:#282828;
+             color:#fff;padding:8px;resize:vertical;"></textarea>
+    <div style="margin-top:10px;font-size:12px;color:#aaa;">Profile picture</div>
+    <input type="file" id="editAvatar" accept="image/*"
+      style="margin-top:4px;margin-bottom:12px;">
+    <button id="saveProfileChanges"
+      style="width:100%; padding:10px; border:none; border-radius:6px;
+             background: linear-gradient(135deg, #8B5CF6, #6D28D9); color:#fff; cursor:pointer;">
+      Save changes
+    </button>
+  </div>
+</div>
+
+<!-- Forgot Password Overlay -->
+<div class="forgot-password-overlay" id="forgotPasswordOverlay">
+  <div class="forgot-password-box">
+    <h2>Reset Password</h2>
+    <p>Choose your preferred method to reset your password.</p>
+   
+    <div class="reset-method-tabs">
+      <button class="reset-method-tab active" data-method="email">Email</button>
+      <button class="reset-method-tab" data-method="security">Security</button>
+    </div>
+
+    <!-- Email Recovery Method -->
+    <div class="reset-method-content active" data-method="email">
+      <div class="field-label">Email Address</div>
+      <input id="forgotPasswordEmail" class="auth-input" type="email" placeholder="you@example.com" />
+      <button id="sendResetBtn" class="btn btn-primary" style="width:100%;margin-top:12px;">Send Reset Link</button>
+      <div id="forgotPasswordError" class="auth-error"></div>
+      <div id="forgotPasswordSuccess" style="margin-top:10px;font-size:12px;color:#4ade80;min-height:16px;"></div>
+    </div>
+
+    <!-- Security Question Recovery Method -->
+    <div class="reset-method-content" data-method="security">
+      <div class="field-label">Email Address</div>
+      <input id="securityEmail" class="auth-input" type="email" placeholder="you@example.com" />
+      <button id="loadSecurityQBtn" class="btn btn-primary" style="width:100%;margin-top:12px;">Verify with Security Questions</button>
+      <div id="securityQContainer" style="display:none;margin-top:16px;">
+        <div id="securityQuestionsContent"></div>
+        <button id="submitSecurityAnswers" class="btn btn-primary" style="width:100%;margin-top:12px;">Verify Answers</button>
+      </div>
+      <div id="securityError" class="auth-error"></div>
+      <div id="securitySuccess" style="margin-top:10px;font-size:12px;color:#4ade80;min-height:16px;"></div>
+    </div>
+
+    <button id="forgotPasswordBackBtn" class="btn btn-secondary" style="width:100%;margin-top:12px;">Back to Login</button>
+  </div>
+</div>
+
+<script>
+/* PRE-LOGIN MODE */
+// Auto-launch when using ?launch=1
+const params = new URLSearchParams(location.search);
+if (params.get("launch") === "1") {
+  const tryLaunch = setInterval(() => {
+    const btn = document.getElementById("launchBtn");
+    if (btn) {
+      btn.click();
+      clearInterval(tryLaunch);
+    }
+  }, 150);
+}
+
+document.body.classList.add("prelogin");
+
+const launchBtn = document.getElementById("launchBtn");
+
+launchBtn.onclick = () => {
+  const win = window.open("about:blank", "_blank");
+  if (!win) return;
+
+  const html = document.documentElement.outerHTML;
+  window.close();
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+
+  const cloneLaunchBtn = win.document.getElementById("launchBtn");
+  if (cloneLaunchBtn) cloneLaunchBtn.remove();
+
+  win.document.body.classList.remove("prelogin");
+  const cloneAuth = win.document.getElementById("authScreen");
+  if (cloneAuth) cloneAuth.classList.remove("hidden");
+
+  window.close();
+};
+
+// Detect if viewing a public profile URL
+const urlPath = window.location.pathname;
+let publicProfileId = null;
+
+if (urlPath.startsWith("/profile/")) {
+  publicProfileId = urlPath.split("/profile/")[1].trim();
+}
+
+/* Supabase setup */
+const SUPABASE_URL = "https://hlnoduxjfgmskbgyyddy.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhsbm9kdXhqZmdtc2tiZ3l5ZGR5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5OTc2OTYsImV4cCI6MjA4OTU3MzY5Nn0.1UV_3d8bSTnFMs8Qo_q7Brn3QZX6zOLXXOyMh9_gfVM";
+
+const { createClient } = supabase;
+const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let currentUser = null;
+let currentProfile = null;
+let currentView = "profile";
+let presenceChannel = null;
+let onlineUsers = new Set();
+let lastOpenedChat = {}; // friendId → timestamp
+let chatListener = null;
+let currentChatFriend = null;
+let typingTimeout = null;
+let isCurrentlyTyping = false;
+let typingChannel = null;
+let activeChatFriendId = null;
+
+function sendTyping(isTyping) {
+  if (!typingChannel || !activeChatFriendId) return;
+
+  typingChannel.send({
+    type: "broadcast",
+    event: "typing",
+    payload: {
+      userId: currentUser.id,
+      isTyping
+    }
+  });
+}
+
+function getChatChannelName(userA, userB) {
+  return `chat-${[userA, userB].sort().join("-")}`;
+}
+
+function getTypingChannelName(userA, userB) {
+  return `typing-${[userA, userB].sort().join("-")}`;
+}
+
+
+
+/* DOM */
+const authScreen = document.getElementById("authScreen");
+const appEl = document.getElementById("app");
+const authErrorEl = document.getElementById("authError");
+const emailInput = document.getElementById("emailInput");
+const passwordInput = document.getElementById("passwordInput");
+const songsGridEl = document.getElementById("songsGrid");
+
+/* SIDEBAR CONTROL - ALWAYS COLLAPSED */
+let currentSidebarMode = 'collapsed';
+
+// Initialize sidebar to always be collapsed
+const sidebar = document.querySelector('.sidebar');
+const sidebarNav = document.getElementById("sidebarNav");
+const sidebarContainer = document.querySelector('.sidebar-container');
+sidebar.classList.add('collapsed');
+sidebarNav.classList.add('collapsed');
+
+sidebarContainer.addEventListener('mouseleave', () => {
+  sidebarContainer.classList.remove('force-collapsed');
+});
+
+document.querySelectorAll('.nav-item').forEach((item) => {
+  item.addEventListener('click', () => {
+    sidebarContainer.classList.add('force-collapsed');
+  });
+});
+
+function createAvatarMarker(profile, lat, lng) {
+  const avatarUrl = profile.avatar_url
+    ? profile.avatar_url
+    : "https://cdn-icons-png.flaticon.com/512/847/847969.png"; // fallback avatar
+
+  const html = `
+    <div style="
+      width:42px;
+      height:42px;
+      border-radius:50%;
+      overflow:hidden;
+      border:3px solid #4ade80;
+      box-shadow:0 0 10px rgba(0,0,0,0.3);
+    ">
+      <img src="${avatarUrl}" style="width:100%;height:100%;object-fit:cover;" />
+    </div>
+  `;
+
+  return L.marker([lat, lng], {
+    icon: L.divIcon({
+      html,
+      className: "",
+      iconSize: [42, 42],
+      iconAnchor: [21, 21]
+    })
+  });
+}
+
+/* AUTH BUTTONS */
+document.getElementById("loginBtn").onclick = async () => {
+  authErrorEl.textContent = "";
+  const email = emailInput.value.trim();
+  const password = passwordInput.value.trim();
+  if (!email || !password) {
+    authErrorEl.textContent = "Email and password are required.";
+    return;
+  }
+  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  if (error) authErrorEl.textContent = error.message;
+};
+
+document.getElementById("signupBtn").onclick = async () => {
+  authErrorEl.textContent = "";
+  const email = emailInput.value.trim();
+  const password = passwordInput.value.trim();
+  if (!email || !password) {
+    authErrorEl.textContent = "Email and password are required.";
+    return;
+  }
+  const { data, error } = await supabaseClient.auth.signUp({ email, password });
+  if (error) {
+    authErrorEl.textContent = error.message;
+  } else {
+    authErrorEl.textContent = "Account created! Please set up security questions.";
+    // Show security questions modal after signup
+    setTimeout(() => {
+      document.getElementById("securityQuestionsModal").classList.add("active");
+      window.newSignupEmail = email;
+    }, 500);
+  }
+};
+
+/* SECURITY QUESTIONS SETUP */
+document.getElementById("saveSecurityQBtn").onclick = async () => {
+  const q1 = document.getElementById("securityQ1").value.trim();
+  const a1 = document.getElementById("securityA1").value.trim().toLowerCase();
+  const q2 = document.getElementById("securityQ2").value.trim();
+  const a2 = document.getElementById("securityA2").value.trim().toLowerCase();
+ 
+  document.getElementById("securityQError").textContent = "";
+ 
+  if (!q1 || !a1 || !q2 || !a2) {
+    document.getElementById("securityQError").textContent = "Please fill in all fields.";
+    return;
+  }
+ 
+  // Save security questions to profile
+  const email = window.newSignupEmail;
+  const { error } = await supabaseClient
+    .from("profiles")
+    .update({
+      security_question_1: q1,
+      security_answer_1: a1,
+      security_question_2: q2,
+      security_answer_2: a2
+    })
+    .eq("email", email);
+ 
+  if (error) {
+    document.getElementById("securityQError").textContent = "Error saving security questions.";
+  } else {
+    document.getElementById("securityQuestionsModal").classList.remove("active");
+    authErrorEl.textContent = "Check your email to confirm your account, then log in.";
+    // Clear form
+    document.getElementById("securityQ1").value = "";
+    document.getElementById("securityA1").value = "";
+    document.getElementById("securityQ2").value = "";
+    document.getElementById("securityA2").value = "";
+  }
+};
+
+document.getElementById("skipSecurityQBtn").onclick = () => {
+  document.getElementById("securityQuestionsModal").classList.remove("active");
+  authErrorEl.textContent = "Check your email to confirm your account, then log in.";
+  // Clear form
+  document.getElementById("securityQ1").value = "";
+  document.getElementById("securityA1").value = "";
+  document.getElementById("securityQ2").value = "";
+  document.getElementById("securityA2").value = "";
+};
+
+document.getElementById("securityQuestionsModal").onclick = (e) => {
+  if (e.target === document.getElementById("securityQuestionsModal")) {
+    // Don't close when clicking outside - force user to choose
+  }
+};
+
+/* FORGOT PASSWORD */
+const forgotPasswordOverlay = document.getElementById("forgotPasswordOverlay");
+const resetMethodTabs = document.querySelectorAll(".reset-method-tab");
+
+resetMethodTabs.forEach(tab => {
+  tab.onclick = () => {
+    const method = tab.getAttribute("data-method");
+   
+    // Remove active from all tabs and contents
+    resetMethodTabs.forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".reset-method-content").forEach(c => c.classList.remove("active"));
+   
+    // Add active to selected tab and content
+    tab.classList.add("active");
+    document.querySelector(`.reset-method-content[data-method="${method}"]`).classList.add("active");
+   
+    // Clear messages
+    document.getElementById("forgotPasswordError").textContent = "";
+    document.getElementById("forgotPasswordSuccess").textContent = "";
+    document.getElementById("securityError").textContent = "";
+    document.getElementById("securitySuccess").textContent = "";
+  };
+});
+
+document.getElementById("forgotPasswordLink").onclick = () => {
+  forgotPasswordOverlay.classList.add("active");
+  document.getElementById("forgotPasswordEmail").value = emailInput.value;
+  document.getElementById("securityEmail").value = emailInput.value;
+  document.getElementById("forgotPasswordError").textContent = "";
+  document.getElementById("forgotPasswordSuccess").textContent = "";
+  document.getElementById("securityError").textContent = "";
+  document.getElementById("securitySuccess").textContent = "";
+};
+
+document.getElementById("forgotPasswordBackBtn").onclick = () => {
+  forgotPasswordOverlay.classList.remove("active");
+};
+
+forgotPasswordOverlay.onclick = (e) => {
+  if (e.target === forgotPasswordOverlay) {
+    forgotPasswordOverlay.classList.remove("active");
+  }
+};
+
+// EMAIL RESET METHOD
+document.getElementById("sendResetBtn").onclick = async () => {
+  const resetEmail = document.getElementById("forgotPasswordEmail").value.trim();
+  document.getElementById("forgotPasswordError").textContent = "";
+  document.getElementById("forgotPasswordSuccess").textContent = "";
+ 
+  if (!resetEmail) {
+    document.getElementById("forgotPasswordError").textContent = "Please enter your email address.";
+    return;
+  }
+ 
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(resetEmail);
+ 
+  if (error) {
+    document.getElementById("forgotPasswordError").textContent = error.message;
+  } else {
+    document.getElementById("forgotPasswordSuccess").textContent = "Check your email for a password reset link.";
+    document.getElementById("forgotPasswordEmail").value = "";
+    setTimeout(() => {
+      forgotPasswordOverlay.classList.remove("active");
+    }, 2500);
+  }
+};
+
+// SECURITY QUESTION RESET METHOD
+document.getElementById("loadSecurityQBtn").onclick = async () => {
+  const email = document.getElementById("securityEmail").value.trim();
+  document.getElementById("securityError").textContent = "";
+  document.getElementById("securitySuccess").textContent = "";
+ 
+  if (!email) {
+    document.getElementById("securityError").textContent = "Please enter your email address.";
+    return;
+  }
+ 
+  // Check if user exists and has security questions set up
+  const { data: profile, error } = await supabaseClient
+    .from("profiles")
+    .select("security_question_1, security_question_2")
+    .eq("email", email)
+    .maybeSingle();
+ 
+  if (error || !profile) {
+    document.getElementById("securityError").textContent = "Email not found.";
+    return;
+  }
+ 
+  if (!profile.security_question_1 || !profile.security_question_2) {
+    document.getElementById("securityError").textContent = "No security questions set up. Please use email recovery.";
+    return;
+  }
+ 
+  // Show security questions
+  const container = document.getElementById("securityQuestionsContent");
+  container.innerHTML = `
+    <div style="margin-bottom:16px;">
+      <div class="field-label">Security Question 1</div>
+      <div style="font-size:13px;margin-bottom:8px;color:#ccc;">${profile.security_question_1}</div>
+      <input id="securityAnswer1" class="auth-input" type="text" placeholder="Your answer" />
+    </div>
+    <div>
+      <div class="field-label">Security Question 2</div>
+      <div style="font-size:13px;margin-bottom:8px;color:#ccc;">${profile.security_question_2}</div>
+      <input id="securityAnswer2" class="auth-input" type="text" placeholder="Your answer" />
+    </div>
+  `;
+ 
+  document.getElementById("securityQContainer").style.display = "block";
+  document.getElementById("loadSecurityQBtn").style.display = "none";
+  document.getElementById("securityEmail").style.display = "none";
+ 
+  // Store email for later verification
+  window.securityVerificationEmail = email;
+};
+
+document.getElementById("submitSecurityAnswers").onclick = async () => {
+  const answer1 = document.getElementById("securityAnswer1").value.trim().toLowerCase();
+  const answer2 = document.getElementById("securityAnswer2").value.trim().toLowerCase();
+  document.getElementById("securityError").textContent = "";
+  document.getElementById("securitySuccess").textContent = "";
+ 
+  if (!answer1 || !answer2) {
+    document.getElementById("securityError").textContent = "Please answer both questions.";
+    return;
+  }
+ 
+  // Verify answers
+  const { data: profile, error } = await supabaseClient
+    .from("profiles")
+    .select("security_answer_1, security_answer_2, id")
+    .eq("email", window.securityVerificationEmail)
+    .maybeSingle();
+ 
+  if (error || !profile) {
+    document.getElementById("securityError").textContent = "Verification failed.";
+    return;
+  }
+ 
+  const isCorrect1 = answer1 === (profile.security_answer_1 || "").toLowerCase();
+  const isCorrect2 = answer2 === (profile.security_answer_2 || "").toLowerCase();
+ 
+  if (!isCorrect1 || !isCorrect2) {
+    document.getElementById("securityError").textContent = "Incorrect answers. Please try again.";
+    return;
+  }
+ 
+  // Answers correct - send reset link anyway for security
+  const { error: resetError } = await supabaseClient.auth.resetPasswordForEmail(window.securityVerificationEmail);
+ 
+  if (resetError) {
+    document.getElementById("securityError").textContent = resetError.message;
+  } else {
+    document.getElementById("securitySuccess").textContent = "Identity verified! Check your email for a password reset link.";
+    setTimeout(() => {
+      forgotPasswordOverlay.classList.remove("active");
+      // Reset the form
+      document.getElementById("securityQContainer").style.display = "none";
+      document.getElementById("loadSecurityQBtn").style.display = "block";
+      document.getElementById("securityEmail").style.display = "block";
+    }, 2500);
+  }
+};
+
+document.getElementById("logoutBtn").onclick = async () => {
+  // Force-hide AI immediately
+  document.body.classList.remove("ai-active");
+  cleanupAI();
+
+  // Hide the app BEFORE Supabase finishes logging out
+  appEl.classList.add("hidden");
+  authScreen.classList.remove("hidden");
+
+  // Now log out
+  await supabaseClient.auth.signOut();
+};
+
+
+/* AUTH STATE */
+supabaseClient.auth.onAuthStateChange(async (event, session) => {
+  currentUser = session?.user || null;
+
+  if (currentUser) {
+    authScreen.classList.add("hidden");
+    appEl.classList.remove("hidden");
+// FORCE PROFILE CREATION + LOAD IT IMMEDIATELY
+await ensureProfileExists(currentUser);
+currentProfile = await loadUserProfile();
+
+    // ⭐ ADD THIS BLOCK HERE ⭐
+    presenceChannel = supabaseClient.channel("online-users", {
+      config: {
+        presence: {
+          key: currentUser.id
+        }
+      }
+    });
+
+    presenceChannel
+      .on("presence", { event: "sync" }, () => {
+        const state = presenceChannel.presenceState();
+        onlineUsers = new Set(Object.keys(state));
+
+        // Re-render UI when presence changes
+        if (currentView === "social") {
+          renderSocialFriendsRow();
+          renderSocialChatsList();
+        }
+      })
+      .subscribe(async (status) => {
+        if (status === "SUBSCRIBED") {
+          await presenceChannel.track({ online: true });
+        }
+      });
+
+    // ⭐ END OF PRESENCE BLOCK ⭐
+
+    await ensureProfileExists(currentUser);
+    currentProfile = await loadUserProfile();
+    setupFriendRequestRealtime(currentUser.id);
+    await loadPendingFriendRequests(currentUser.id);
+    await loadFriendsList(currentUser.id);
+
+    setActiveNav("navHome");
+renderHomePage();
+  } else {
+    appEl.classList.add("hidden");
+    authScreen.classList.remove("hidden");
+  }
+});
+
+window.addEventListener("beforeunload", () => {
+  presenceChannel?.untrack();
+});
+
+/* PROFILE SYSTEM */
+async function ensureProfileExists(user) {
+  if (!user) return;
+
+  const { data, error } = await supabaseClient
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error && error.code !== "PGRST116") {
+    console.error("Error checking profile:", error);
+    return;
+  }
+
+  if (!data) {
+    const defaultUsername = (user.email || "").split("@")[0] || "User";
+
+    console.log("Creating new profile for user:", user.id);
+
+    const { data: insertData, error: insertError } = await supabaseClient
+      .from("profiles")
+      .insert({
+        id: user.id,
+        email: user.email,
+        username: defaultUsername,
+        bio: "",
+        followers: 0,
+        avatar_url: null,
+        security_question_1: null,
+        security_question_2: null,
+        security_answer_1: null,
+        security_answer_2: null
+      })
+      .select();
+
+    if (insertError) {
+      console.error("Error creating profile:", insertError);
+      return;
+    }
+    
+    console.log("Profile created successfully:", insertData);
+  } else {
+    console.log("Profile already exists for user:", user.id);
+  }
+}
+
+async function loadUserProfile() {
+  if (!currentUser) return null;
+
+  const { data, error } = await supabaseClient
+    .from("profiles")
+    .select("*")
+    .eq("id", currentUser.id)
+    .single();
+
+  if (error) {
+    if (error.code === "PGRST116") {
+      // Profile doesn't exist yet for this user
+      console.warn("Profile not found, will be created on save");
+      return null;
+    }
+    console.error("Profile load error:", error);
+    return null;
+  }
+
+  currentProfile = data;
+  console.log("Profile loaded:", data);
+  return data;
+}
+
+async function loadPublicProfile(userId) {
+  const { data: profile, error: profileErr } = await supabaseClient
+    .from("profiles")
+    .select("*")
+    .eq("id", userId)
+    .single();
+
+  if (profileErr || !profile) {
+    songsGridEl.innerHTML = "<h2 style='padding:20px;'>Profile not found.</h2>";
+    return;
+  }
+
+  await renderPublicProfile(profile);
+}
+
+/* FRIEND COUNTS / MUTUALS */
+async function loadFriendCount(userId) {
+  const { data, error } = await supabaseClient
+    .from("follows")
+    .select("*")
+    .or(`and(requester_id.eq.${userId},status.eq.accepted),and(receiver_id.eq.${userId},status.eq.accepted)`);
+
+  if (error) {
+    console.error("Friend count error:", error);
+    return 0;
+  }
+
+  return data.length;
+}
+
+async function loadMutualFriends(otherUserId) {
+  if (!currentUser) return 0;
+
+  const { data: myFriends } = await supabaseClient
+    .from("follows")
+    .select("*")
+    .or(
+      `and(requester_id.eq.${currentUser.id},status.eq.accepted),` +
+      `and(receiver_id.eq.${currentUser.id},status.eq.accepted)`
+    );
+
+  const { data: theirFriends } = await supabaseClient
+    .from("follows")
+    .select("*")
+    .or(
+      `and(requester_id.eq.${otherUserId},status.eq.accepted),` +
+      `and(receiver_id.eq.${otherUserId},status.eq.accepted)`
+    );
+
+  const mySet = new Set(
+    (myFriends || []).map(f =>
+      f.requester_id === currentUser.id ? f.receiver_id : f.requester_id
+    )
+  );
+
+  const theirSet = new Set(
+    (theirFriends || []).map(f =>
+      f.requester_id === otherUserId ? f.receiver_id : f.requester_id
+    )
+  );
+
+  let mutual = 0;
+  mySet.forEach(id => {
+    if (theirSet.has(id)) mutual++;
+  });
+
+  return mutual;
+}
+
+async function getFriendRelationship(otherUserId) {
+  if (!currentUser || !otherUserId) return null;
+
+  try {
+    // Check if current user is the requester
+    const { data: asRequester } = await supabaseClient
+      .from("follows")
+      .select("*")
+      .eq("requester_id", currentUser.id)
+      .eq("receiver_id", otherUserId)
+      .maybeSingle();
+
+    if (asRequester) {
+      return asRequester;
+    }
+
+    // Check if current user is the receiver
+    const { data: asReceiver } = await supabaseClient
+      .from("follows")
+      .select("*")
+      .eq("requester_id", otherUserId)
+      .eq("receiver_id", currentUser.id)
+      .maybeSingle();
+
+    if (asReceiver) {
+      return asReceiver;
+    }
+
+    return null;
+  } catch (err) {
+    console.error("Friend relationship error:", err);
+    return null;
+  }
+}
+
+async function cancelFriendRequest(requestId) {
+  if (!currentUser || !requestId) return false;
+
+  const { data: request, error: fetchError } = await supabaseClient
+    .from("follows")
+    .select("requester_id, receiver_id")
+    .eq("id", requestId)
+    .maybeSingle();
+
+  if (fetchError || !request) {
+    console.error("Cancel friend request lookup error:", fetchError);
+    return false;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("follows")
+    .delete()
+    .or(
+      `and(requester_id.eq.${request.requester_id},receiver_id.eq.${request.receiver_id}),` +
+      `and(requester_id.eq.${request.receiver_id},receiver_id.eq.${request.requester_id})`
+    )
+    .eq("status", "pending")
+    .eq("requester_id", currentUser.id)
+    .select("id");
+
+  if (error) {
+    console.error("Cancel friend request error:", error);
+    return false;
+  }
+
+  return Array.isArray(data) && data.length > 0;
+}
+
+/* FRIEND REQUESTS */
+async function sendFriendRequest(receiverId) {
+  if (!currentUser || !receiverId || receiverId === currentUser.id) return null;
+
+  const { data: existingRelations, error: existingError } = await supabaseClient
+    .from("follows")
+    .select("*")
+    .or(
+      `and(requester_id.eq.${currentUser.id},receiver_id.eq.${receiverId}),` +
+      `and(requester_id.eq.${receiverId},receiver_id.eq.${currentUser.id})`
+    );
+
+  if (existingError) {
+    console.error("Friend request lookup error:", existingError);
+    return null;
+  }
+
+  const existing = existingRelations || [];
+  const accepted = existing.find(r => r.status === "accepted");
+  if (accepted) return accepted;
+
+  const pendingByMe = existing.find(r => r.status === "pending" && r.requester_id === currentUser.id);
+  if (pendingByMe) return pendingByMe;
+
+  const pendingByThem = existing.find(r => r.status === "pending" && r.receiver_id === currentUser.id);
+  if (pendingByThem) return pendingByThem;
+
+  const declinedByMe = existing.find(r => r.status === "declined" && r.requester_id === currentUser.id);
+  if (declinedByMe) {
+    const { data, error } = await supabaseClient
+      .from("follows")
+      .update({ status: "pending", created_at: new Date().toISOString() })
+      .eq("id", declinedByMe.id)
+      .select()
+      .single();
+
+    if (error) {
+      console.error("Friend request resend error:", error);
+      return null;
+    }
+    return data;
+  }
+
+  const declinedByThem = existing.find(r => r.status === "declined" && r.receiver_id === currentUser.id);
+  if (declinedByThem) {
+    const { data, error } = await supabaseClient
+      .from("follows")
+      .update({ requester_id: currentUser.id, receiver_id: receiverId, status: "pending", created_at: new Date().toISOString() })
+      .eq("id", declinedByThem.id)
+      .select()
+      .single();
+
+    if (error) {
+      console.error("Friend request resend error:", error);
+      return null;
+    }
+    return data;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("follows")
+    .insert({
+      requester_id: currentUser.id,
+      receiver_id: receiverId,
+      status: "pending"
+    })
+    .select()
+    .single();
+
+  if (error) {
+    console.error("Friend request error:", error);
+    return null;
+  }
+
+  return data;
+}
+
+async function acceptFriendRequest(requestId) {
+  if (!requestId) return false;
+
+  const { data: request, error: fetchError } = await supabaseClient
+    .from("follows")
+    .select("requester_id, receiver_id")
+    .eq("id", requestId)
+    .maybeSingle();
+
+  if (fetchError || !request) {
+    console.error("Accept friend lookup error:", fetchError);
+    return false;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("follows")
+    .update({ status: "accepted" })
+    .or(
+      `and(requester_id.eq.${request.requester_id},receiver_id.eq.${request.receiver_id}),` +
+      `and(requester_id.eq.${request.receiver_id},receiver_id.eq.${request.requester_id})`
+    )
+    .eq("status", "pending")
+    .select("id");
+
+  if (error) {
+    console.error("Accept friend error:", error);
+    return false;
+  }
+
+  return Array.isArray(data) && data.length > 0;
+}
+async function renderMapPage() {
+  cleanupAI();
+  currentView = "map";
+  currentChatFriend = null;
+
+  document.getElementById("mainTitle").textContent = "Map";
+  document.getElementById("mainSubtitle").textContent = "Explore, Navigate & See Friends";
+
+  songsGridEl.innerHTML = "";
+
+  const wrapper = document.createElement("div");
+  wrapper.style.padding = "0";
+  wrapper.style.width = "100%";
+  wrapper.style.height = "calc(100vh - 64px)";
+
+  wrapper.innerHTML = `
+    <div id="mapContainer" style="
+      width:100%;
+      height:100%;
+      border-radius:12px;
+      overflow:hidden;
+      position:relative;
+    "></div>
+  `;
+
+  songsGridEl.appendChild(wrapper);
+
+  initMap();
+}
+async function declineFriendRequest(requestId) {
+  if (!requestId) return false;
+
+  const { data: request, error: fetchError } = await supabaseClient
+    .from("follows")
+    .select("requester_id, receiver_id")
+    .eq("id", requestId)
+    .maybeSingle();
+
+  if (fetchError || !request) {
+    console.error("Decline friend lookup error:", fetchError);
+    return false;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("follows")
+    .update({ status: "declined" })
+    .or(
+      `and(requester_id.eq.${request.requester_id},receiver_id.eq.${request.receiver_id}),` +
+      `and(requester_id.eq.${request.receiver_id},receiver_id.eq.${request.requester_id})`
+    )
+    .eq("status", "pending")
+    .select("id");
+
+  if (error) {
+    console.error("Decline friend error:", error);
+    return false;
+  }
+
+  return Array.isArray(data) && data.length > 0;
+}
+
+async function unfriendUser(friendId) {
+  if (!currentUser || !friendId) return false;
+
+  try {
+    // Delete the follow relationship in both directions
+    // Case 1: Current user is the requester and friend is the receiver
+    const { error: error1 } = await supabaseClient
+      .from("follows")
+      .delete()
+      .eq("requester_id", currentUser.id)
+      .eq("receiver_id", friendId)
+      .eq("status", "accepted");
+
+    // Case 2: Current user is the receiver and friend is the requester
+    const { error: error2 } = await supabaseClient
+      .from("follows")
+      .delete()
+      .eq("requester_id", friendId)
+      .eq("receiver_id", currentUser.id)
+      .eq("status", "accepted");
+
+    if (error1 && error2) {
+      console.error("Unfriend errors:", error1, error2);
+      return false;
+    }
+
+    console.log("Successfully unfriended user:", friendId);
+    return true;
+  } catch (err) {
+    console.error("Unfriend exception:", err);
+    return false;
+  }
+}
+
+function setupFriendRequestRealtime(userId) {
+  supabaseClient
+    .channel("friend-requests-" + userId)
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "follows",
+        filter: `receiver_id=eq.${userId}`
+      },
+      (payload) => {
+        showFriendRequestNotification(payload.new.requester_id);
+        loadPendingFriendRequests(userId);
+        loadFriendCount(userId);
+        // Refresh notifications if panel is open
+        if (notificationsPanel && notificationsPanel.classList.contains("active")) {
+          loadNotifications();
+        }
+      }
+    )
+    .subscribe();
+}
+
+async function loadPendingFriendRequests(userId) {
+  if (!userId) return;
+  await loadNotifications();
+}
+
+async function showFriendRequestNotification(fromUserId) {
+  // Fetch the username of the requester
+  const { data: profile } = await supabaseClient
+    .from("profiles")
+    .select("username")
+    .eq("id", fromUserId)
+    .single();
+
+  const username = profile?.username || fromUserId;
+
+  // Create and show the toast notification
+  const div = document.createElement("div");
+  div.textContent = `${username} sent you a friend request`;
+  div.style.position = "fixed";
+  div.style.bottom = "20px";
+  div.style.right = "20px";
+  div.style.padding = "12px 16px";
+  div.style.background = "#1DB954";
+  div.style.color = "#000";
+  div.style.borderRadius = "8px";
+  div.style.fontWeight = "bold";
+  div.style.zIndex = "999999";
+
+  document.body.appendChild(div);
+
+  setTimeout(() => div.remove(), 4000);
+
+  // If notifications panel is open, reload it to show the new request
+  const notificationsPanel = document.getElementById("notificationsPanel");
+  if (notificationsPanel && notificationsPanel.classList.contains("active")) {
+    loadNotifications();
+  }
+}
+async function loadPeopleYouMayKnow(userId) {
+  // 1. Load all profiles except the current user
+  const { data: allProfiles, error: profilesErr } = await supabaseClient
+    .from("profiles")
+    .select("id, username, avatar_url")
+    .neq("id", userId);
+
+  if (profilesErr) {
+    console.error("People you may know error:", profilesErr);
+    return;
+  }
+
+  // 2. Load all friend relationships involving the user
+  const { data: friends } = await supabaseClient
+    .from("follows")
+    .select("*")
+    .or(
+      `and(requester_id.eq.${userId},status.eq.accepted),` +
+      `and(receiver_id.eq.${userId},status.eq.accepted),` +
+      `and(requester_id.eq.${userId},status.eq.pending),` +
+      `and(receiver_id.eq.${userId},status.eq.pending)`
+    );
+
+  const excludedIds = new Set([userId]);
+
+  // Add all friends + pending requests to excluded list
+  friends.forEach(f => {
+    excludedIds.add(f.requester_id);
+    excludedIds.add(f.receiver_id);
+  });
+
+  // 3. Filter out people the user already knows
+  const suggestions = allProfiles.filter(p => !excludedIds.has(p.id));
+
+  const container = document.getElementById("peopleYouMayKnowContainer");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  if (suggestions.length === 0) {
+    container.innerHTML = `<div style="color:#888;font-size:13px;">No suggestions right now.</div>`;
+    return;
+  }
+
+  // 4. Render suggestions
+  suggestions.forEach(profile => {
+    const avatar = profile.avatar_url || "https://placehold.co/40x40?text=U";
+
+    const row = document.createElement("div");
+    row.style.display = "flex";
+    row.style.alignItems = "center";
+    row.style.justifyContent = "space-between";
+    row.style.padding = "8px 0";
+    row.style.borderBottom = "1px solid #222";
+
+    const left = document.createElement("div");
+    left.style.display = "flex";
+    left.style.alignItems = "center";
+    left.style.gap = "10px";
+
+    const img = document.createElement("img");
+    img.src = avatar;
+    img.style.width = "40px";
+    img.style.height = "40px";
+    img.style.borderRadius = "50%";
+    img.style.objectFit = "cover";
+
+    const nameEl = document.createElement("div");
+    nameEl.textContent = profile.username;
+    nameEl.style.fontSize = "14px";
+
+    left.appendChild(img);
+    left.appendChild(nameEl);
+
+    const addBtn = document.createElement("button");
+    addBtn.textContent = "Add Friend";
+    addBtn.className = "btn btn-primary";
+    addBtn.style.padding = "4px 8px";
+
+    addBtn.onclick = async () => {
+      await sendFriendRequest(profile.id);
+      addBtn.textContent = "Pending...";
+      addBtn.disabled = true;
+    };
+
+    row.appendChild(left);
+    row.appendChild(addBtn);
+
+    container.appendChild(row);
+  });
+}
+async function loadFriendsList(userId) {
+  try {
+    // Get friends where user is the requester
+    const { data: asRequester, error: error1 } = await supabaseClient
+      .from("follows")
+      .select("*")
+      .eq("requester_id", userId)
+      .eq("status", "accepted");
+
+    // Get friends where user is the receiver
+    const { data: asReceiver, error: error2 } = await supabaseClient
+      .from("follows")
+      .select("*")
+      .eq("receiver_id", userId)
+      .eq("status", "accepted");
+
+    if (error1 || error2) {
+      console.error("Friends list error:", error1 || error2);
+      return;
+    }
+
+    // Combine and deduplicate
+    const allFriends = [...(asRequester || []), ...(asReceiver || [])];
+
+    const container = document.getElementById("friendsListContainer");
+    if (!container) return;
+    container.innerHTML = "";
+
+    for (const friend of allFriends) {
+      const friendId = friend.requester_id === userId ? friend.receiver_id : friend.requester_id;
+
+      const { data: profile, error: profileErr } = await supabaseClient
+        .from("profiles")
+        .select("username, avatar_url, email, bio, id")
+        .eq("id", friendId)
+        .maybeSingle();
+
+      if (profileErr) {
+        console.error("Profile fetch error for friend:", friendId, profileErr);
+        continue;
+      }
+
+      if (!profile) {
+        await cleanupOrphanedFriendRelations(friendId);
+        continue;
+      }
+
+      const username = profile.username || friendId;
+      const avatar = profile.avatar_url || "https://placehold.co/40x40?text=U";
+
+      const row = document.createElement("div");
+      row.style.display = "flex";
+      row.style.alignItems = "center";
+      row.style.justifyContent = "space-between";
+      row.style.padding = "8px 0";
+      row.style.borderBottom = "1px solid #222";
+
+      const left = document.createElement("div");
+      left.style.display = "flex";
+      left.style.alignItems = "center";
+      left.style.gap = "10px";
+
+      const img = document.createElement("img");
+      img.src = avatar;
+      img.style.width = "40px";
+      img.style.height = "40px";
+      img.style.borderRadius = "50%";
+      img.style.objectFit = "cover";
+
+      const nameEl = document.createElement("div");
+      nameEl.textContent = username;
+      nameEl.style.fontSize = "14px";
+
+      left.appendChild(img);
+      left.appendChild(nameEl);
+
+      const buttonContainer = document.createElement("div");
+      buttonContainer.style.display = "flex";
+      buttonContainer.style.gap = "6px";
+
+      const msgBtn = document.createElement("button");
+      msgBtn.textContent = "Message";
+      msgBtn.className = "btn btn-secondary";
+      msgBtn.style.padding = "4px 8px";
+      msgBtn.style.fontSize = "12px";
+      msgBtn.onclick = (e) => {
+        e.stopPropagation();
+        openChatWindow(friendId, username, avatar);
+      };
+
+      const profileBtn = document.createElement("button");
+      profileBtn.textContent = "Profile";
+      profileBtn.className = "btn btn-secondary";
+      profileBtn.style.padding = "4px 8px";
+      profileBtn.style.fontSize = "12px";
+      profileBtn.onclick = (e) => {
+        e.stopPropagation();
+        renderUserProfile(profile, friendId);
+      };
+
+      buttonContainer.appendChild(msgBtn);
+      buttonContainer.appendChild(profileBtn);
+
+      row.appendChild(left);
+      row.appendChild(buttonContainer);
+
+      container.appendChild(row);
+    }
+  } catch (err) {
+    console.error("Error loading friends list:", err);
+  }
+}
+
+/* PROFILE RENDERING */
+async function loadProfileById(userId) {
+  if (!userId) return null;
+
+  const { data, error } = await supabaseClient
+    .from("profiles")
+    .select("*")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Error loading profile by id:", userId, error);
+    return null;
+  }
+
+  return data;
+}
+
+async function renderUserProfile(profile, viewingUserId = null) {
+  if (!profile && viewingUserId) {
+    profile = await loadProfileById(viewingUserId);
+  }
+
+  if (!profile && currentUser && !viewingUserId) {
+    profile = {
+      id: currentUser.id,
+      email: currentUser.email,
+      username: (currentUser.email || "").split("@")[0] || "User",
+      bio: "",
+      avatar_url: null
+    };
+  }
+
+  if (!profile) {
+    const profilePanel = document.getElementById("profilePanel");
+    const profilePanelContent = document.getElementById("profilePanelContent");
+    profilePanelContent.innerHTML = `<div style="padding:20px;color:#fff;">Profile not found.</div>`;
+    profilePanel.classList.add("active");
+    return;
+  }
+
+  const profilePanel = document.getElementById("profilePanel");
+  const profilePanelContent = document.getElementById("profilePanelContent");
+  const isOwnProfile = !viewingUserId || viewingUserId === currentUser.id;
+
+  const avatarUrl = profile.avatar_url || "https://placehold.co/200x200?text=User";
+
+  let actionsHTML = "";
+  let mutualHTML = "";
+  let relation = null;
+
+  if (!isOwnProfile) {
+    relation = await getFriendRelationship(viewingUserId);
+    const mutualCount = await loadMutualFriends(viewingUserId);
+    mutualHTML = `<div style="font-size:13px;color:#aaa;margin-bottom:16px;">${mutualCount} mutual friend${mutualCount === 1 ? "" : "s"}</div>`;
+
+    const isFriend = relation?.status === "accepted";
+    const isPending = relation?.status === "pending";
+    const sentByMe = isPending && relation.requester_id === currentUser.id;
+    const receivedByMe = isPending && relation.receiver_id === currentUser.id;
+
+    if (!relation || relation?.status === "declined") {
+      actionsHTML = `
+        <div style="display:flex;gap:10px;margin-bottom:20px;">
+          <button id="friendActionBtn" class="btn btn-primary">Add Friend</button>
+        </div>
+      `;
+    } else if (isPending && sentByMe) {
+      actionsHTML = `
+        <div style="display:flex;gap:10px;margin-bottom:20px;">
+          <button id="cancelFriendBtn" class="btn btn-secondary">Cancel Request</button>
+        </div>
+      `;
+    } else if (isPending && receivedByMe) {
+      actionsHTML = `
+        <div style="display:flex;gap:10px;margin-bottom:20px;">
+          <button id="acceptFriendBtn" class="btn btn-primary">Accept</button>
+          <button id="declineFriendBtn" class="btn btn-secondary">Decline</button>
+        </div>
+      `;
+    } else if (isFriend) {
+      actionsHTML = `
+        <div style="display:flex;gap:10px;margin-bottom:20px;">
+          <button id="messageBtn" class="btn btn-primary">Message</button>
+          <button id="unfriendBtn" class="btn btn-secondary" style="background:#dc2626;border-color:#991b1b;">Remove Friend</button>
+        </div>
+      `;
+    }
+  } else {
+    actionsHTML = `
+      <div style="display:flex;gap:10px;margin-bottom:20px;">
+        <button id="editProfileBtn" class="btn btn-secondary">Edit profile</button>
+        <button id="copyFriendIdBtn" class="btn btn-secondary">Copy Friend ID</button>
+      </div>
+    `;
+  }
+
+  profilePanelContent.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;">
+      <div style="display:flex;gap:20px;flex:1;">
+        <img id="profileAvatar"
+             src="${avatarUrl}"
+             style="width:120px;height:120px;border-radius:50%;object-fit:cover;">
+        <div>
+          <div style="font-size:22px;font-weight:bold;">${profile.username || "User"}</div>
+          <div style="font-size:13px;color:#aaa;margin-top:4px;">${profile.email}</div>
+          <div style="font-size:13px;color:#aaa;margin-top:4px;">
+            Friend ID: <strong>${profile.id}</strong>
+          </div>
+        </div>
+      </div>
+      <button id="closeProfileBtn" style="background:none;border:none;color:#fff;font-size:24px;cursor:pointer;padding:0;width:32px;height:32px;display:flex;align-items:center;justify-content:center;">×</button>
+    </div>
+
+    ${mutualHTML}
+
+    <div style="margin-bottom:16px;">
+      <div style="font-size:13px;color:#aaa;margin-bottom:4px;">Bio</div>
+      <div style="font-size:14px;">${profile.bio || "No bio yet."}</div>
+    </div>
+
+    ${actionsHTML}
+  `;
+
+  profilePanel.classList.add("active");
+
+  document.getElementById("closeProfileBtn").onclick = (e) => {
+    e.stopPropagation();
+    profilePanel.classList.remove("active");
+  };
+
+  if (isOwnProfile) {
+    document.getElementById("editProfileBtn").onclick = (e) => {
+      e.stopPropagation();
+      openEditProfileInPanel(profile);
+    };
+    document.getElementById("copyFriendIdBtn").onclick = (e) => {
+      e.stopPropagation();
+      navigator.clipboard.writeText(currentUser.id).then(() => {
+        alert("Friend ID copied to clipboard.");
+      });
+    };
+  } else {
+    const friendActionBtn = document.getElementById("friendActionBtn");
+    const cancelFriendBtn = document.getElementById("cancelFriendBtn");
+    const acceptFriendBtn = document.getElementById("acceptFriendBtn");
+    const declineFriendBtn = document.getElementById("declineFriendBtn");
+    const messageBtn = document.getElementById("messageBtn");
+    const unfriendBtn = document.getElementById("unfriendBtn");
+
+    if (friendActionBtn) {
+      friendActionBtn.onclick = async (e) => {
+        e.stopPropagation();
+        friendActionBtn.textContent = "Pending...";
+        friendActionBtn.disabled = true;
+        const request = await sendFriendRequest(viewingUserId);
+        if (!request) {
+          friendActionBtn.textContent = "Add Friend";
+          friendActionBtn.disabled = false;
+          alert("Unable to send friend request.");
+        } else {
+          loadFriendCount(currentUser.id);
+        }
+      };
+    }
+
+    if (cancelFriendBtn) {
+      cancelFriendBtn.onclick = async (e) => {
+        e.stopPropagation();
+        const success = await cancelFriendRequest(relation.id);
+        if (success) {
+          cancelFriendBtn.textContent = "Canceled";
+          cancelFriendBtn.disabled = true;
+          loadFriendCount(currentUser.id);
+        }
+      };
+    }
+
+    if (acceptFriendBtn) {
+      acceptFriendBtn.onclick = async (e) => {
+        e.stopPropagation();
+        await acceptFriendRequest(relation.id);
+        acceptFriendBtn.textContent = "Accepted";
+        acceptFriendBtn.disabled = true;
+        if (declineFriendBtn) declineFriendBtn.disabled = true;
+        loadFriendCount(currentUser.id);
+        loadFriendsList(currentUser.id);
+        if (currentView === "social") {
+          await renderSocialPage();
+        }
+      };
+    }
+
+    if (declineFriendBtn) {
+      declineFriendBtn.onclick = async (e) => {
+        e.stopPropagation();
+        await declineFriendRequest(relation.id);
+        declineFriendBtn.textContent = "Declined";
+        declineFriendBtn.disabled = true;
+        if (acceptFriendBtn) acceptFriendBtn.disabled = true;
+        loadFriendCount(currentUser.id);
+      };
+    }
+
+    if (messageBtn) {
+      messageBtn.onclick = (e) => {
+        e.stopPropagation();
+        const username = profile.username || "User";
+        const avatar = profile.avatar_url || "https://placehold.co/40x40?text=U";
+        openChatWindow(viewingUserId, username, avatar);
+        profilePanel.classList.remove("active");
+      };
+    }
+
+    if (unfriendBtn) {
+      unfriendBtn.onclick = async (e) => {
+        e.stopPropagation();
+        const friendName = profile.username || "User";
+        if (confirm(`Are you sure you want to remove ${friendName} from your friends?`)) {
+          unfriendBtn.disabled = true;
+          unfriendBtn.textContent = "Removing...";
+          
+          const success = await unfriendUser(viewingUserId);
+          if (success) {
+            console.log("Successfully unfriended:", viewingUserId);
+            alert(`${friendName} has been removed from your friends.`);
+            
+            // Close the profile panel and refresh
+            profilePanel.classList.remove("active");
+            loadFriendsList(currentUser.id);
+            loadFriendCount(currentUser.id);
+            
+            // If on social page, refresh it
+            if (currentView === "social") {
+              renderSocialPage();
+            }
+          } else {
+            console.error("Failed to unfriend:", viewingUserId);
+            alert("Error removing friend. Please try again.");
+            unfriendBtn.disabled = false;
+            unfriendBtn.textContent = "Remove Friend";
+          }
+        }
+      };
+    }
+  }
+}
+
+
+/* SOCIAL PAGE */
+async function renderSocialFriendsRow() {
+  const row = document.getElementById("socialFriendsRow");
+  row.innerHTML = "";
+  row.style.display = "flex";
+  row.style.overflowX = "auto";
+  row.style.gap = "16px";
+  row.style.paddingBottom = "10px";
+
+  const { data: asRequester, error: error1 } = await supabaseClient
+    .from("follows")
+    .select("*")
+    .eq("requester_id", currentUser.id)
+    .eq("status", "accepted");
+
+  const { data: asReceiver, error: error2 } = await supabaseClient
+    .from("follows")
+    .select("*")
+    .eq("receiver_id", currentUser.id)
+    .eq("status", "accepted");
+
+  if (error1 || error2) {
+    console.error("Social friends load error:", error1 || error2);
+    row.innerHTML = `<div style="color:#888;font-size:13px;">Unable to load friends at the moment.</div>`;
+    return;
+  }
+
+  const friendIds = new Set();
+  [...(asRequester || []), ...(asReceiver || [])].forEach(friend => {
+    const friendId = friend.requester_id === currentUser.id ? friend.receiver_id : friend.requester_id;
+    if (friendId && friendId !== currentUser.id) {
+      friendIds.add(friendId);
+    }
+  });
+
+  if (friendIds.size === 0) {
+    row.innerHTML = `<div style="color:#888;font-size:13px;">No friends yet. Add someone to see them here.</div>`;
+    return;
+  }
+
+  for (const friendId of friendIds) {
+    const { data: profile, error: profileErr } = await supabaseClient
+      .from("profiles")
+      .select("username, avatar_url")
+      .eq("id", friendId)
+      .maybeSingle();
+
+    if (profileErr) {
+      console.error("Profile fetch error for friend:", friendId, profileErr);
+      continue;
+    }
+
+    if (!profile) {
+      continue;
+    }
+
+    const avatar = profile.avatar_url || "https://placehold.co/80x80?text=U";
+    const username = profile.username || friendId;
+    const isOnline = onlineUsers.has(friendId);
+
+    const div = document.createElement("div");
+    div.style.display = "flex";
+    div.style.flexDirection = "column";
+    div.style.alignItems = "center";
+    div.style.cursor = "pointer";
+    div.style.minWidth = "70px";
+    div.style.position = "relative";
+
+    div.innerHTML = `
+      <div style="position:relative;">
+        <img src="${avatar}"
+             style="width:60px;height:60px;border-radius:50%;object-fit:cover;">
+        <div style="
+          position:absolute;
+          bottom:4px;
+          right:4px;
+          width:12px;
+          height:12px;
+          border-radius:50%;
+          background:${isOnline ? '#22c55e' : '#555'};
+          border:2px solid #181818;
+        "></div>
+      </div>
+      <div style="font-size:12px;text-align:center;max-width:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px;">
+        ${username}
+      </div>
+    `;
+
+    div.onclick = () => loadPublicProfile(friendId);
+    row.appendChild(div);
+  }
+}
+async function renderSocialSuggestionsRow() {
+  const row = document.getElementById("socialSuggestionsRow");
+  row.innerHTML = "";
+  row.style.display = "flex";
+  row.style.overflowX = "auto";
+  row.style.gap = "16px";
+  row.style.paddingBottom = "10px";
+
+  // Load all profiles except the current user
+  const { data: allProfiles } = await supabaseClient
+    .from("profiles")
+    .select("id, username, avatar_url")
+    .neq("id", currentUser.id);
+
+  // Load all friend relationships + pending requests
+  const { data: relations } = await supabaseClient
+    .from("follows")
+    .select("*")
+    .or(
+      `and(requester_id.eq.${currentUser.id}),` +
+      `and(receiver_id.eq.${currentUser.id})`
+    );
+
+  const excluded = new Set([currentUser.id]);
+  const profileIds = new Set((allProfiles || []).map(p => p.id));
+
+  for (const r of relations || []) {
+    const otherId = r.requester_id === currentUser.id ? r.receiver_id : r.requester_id;
+
+    if (!profileIds.has(otherId)) {
+      await cleanupOrphanedFriendRelations(otherId);
+      continue;
+    }
+
+    excluded.add(r.requester_id);
+    excluded.add(r.receiver_id);
+  }
+
+  // Filter out people the user already knows or has pending requests with
+  const suggestions = (allProfiles || []).filter(p => !excluded.has(p.id));
+
+  if (suggestions.length === 0) {
+    row.innerHTML = `<div style="color:#888;font-size:13px;">No suggestions right now.</div>`;
+    return;
+  }
+
+  for (const profile of suggestions) {
+    const avatar = profile.avatar_url || "https://placehold.co/80x80?text=U";
+    const username = profile.username || profile.id;
+
+    const div = document.createElement("div");
+    div.style.display = "flex";
+    div.style.flexDirection = "column";
+    div.style.alignItems = "center";
+    div.style.cursor = "pointer";
+    div.style.minWidth = "70px";
+    div.style.position = "relative";
+
+    div.innerHTML = `
+      <div style="position:relative;">
+        <img src="${avatar}"
+             style="width:60px;height:60px;border-radius:50%;object-fit:cover;">
+        <button class="add-friend-btn" style="
+          position:absolute;
+          bottom:0;
+          right:0;
+          width:24px;
+          height:24px;
+          border-radius:50%;
+          background:#1DB954;
+          border:none;
+          color:#000;
+          font-weight:bold;
+          font-size:16px;
+          cursor:pointer;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          padding:0;
+          transition:transform 0.2s ease;
+        ">+</button>
+      </div>
+      <div style="font-size:12px;text-align:center;max-width:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px;">
+        ${username}
+      </div>
+    `;
+
+    const addBtn = div.querySelector(".add-friend-btn");
+    addBtn.onclick = async (e) => {
+      e.stopPropagation();
+      await sendFriendRequest(profile.id);
+      addBtn.textContent = "✓";
+      addBtn.disabled = true;
+      addBtn.style.background = "#888";
+    };
+
+    addBtn.onmouseover = () => {
+      addBtn.style.transform = "scale(1.2)";
+    };
+    addBtn.onmouseout = () => {
+      addBtn.style.transform = "scale(1)";
+    };
+
+    div.onclick = () => loadPublicProfile(profile.id);
+
+    row.appendChild(div);
+  }
+}
+
+async function renderSocialChatsList() {
+  const list = document.getElementById("socialChatsList");
+  list.innerHTML = "";
+
+  const { data: asRequester, error: error1 } = await supabaseClient
+    .from("follows")
+    .select("*")
+    .eq("requester_id", currentUser.id)
+    .eq("status", "accepted");
+
+  const { data: asReceiver, error: error2 } = await supabaseClient
+    .from("follows")
+    .select("*")
+    .eq("receiver_id", currentUser.id)
+    .eq("status", "accepted");
+
+  if (error1 || error2) {
+    console.error("Social chats load error:", error1 || error2);
+    list.innerHTML = `<div style="color:#888;font-size:13px;">Unable to load chats.</div>`;
+    return;
+  }
+
+  const friendIds = new Set();
+  [...(asRequester || []), ...(asReceiver || [])].forEach(friend => {
+    const friendId = friend.requester_id === currentUser.id ? friend.receiver_id : friend.requester_id;
+    if (friendId && friendId !== currentUser.id) {
+      friendIds.add(friendId);
+    }
+  });
+
+  if (friendIds.size === 0) {
+    list.innerHTML = `<div style="color:#888;font-size:13px;">No friends yet. Add someone to start chats.</div>`;
+    return;
+  }
+
+  const friendIdArray = [...friendIds];
+
+  const { data: profiles, error: profileErr } = await supabaseClient
+    .from("profiles")
+    .select("id, username, avatar_url")
+    .in("id", friendIdArray);
+
+  if (profileErr) {
+    console.error("Profile load error for social chats:", profileErr);
+    return;
+  }
+
+  const profileMap = new Map((profiles || []).map(profile => [profile.id, profile]));
+
+  const { data: messagesSent, error: msgErr1 } = await supabaseClient
+    .from("messages")
+    .select("sender_id, receiver_id, content, created_at")
+    .in("sender_id", friendIdArray)
+    .eq("receiver_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  const { data: messagesReceived, error: msgErr2 } = await supabaseClient
+    .from("messages")
+    .select("sender_id, receiver_id, content, created_at")
+    .eq("sender_id", currentUser.id)
+    .in("receiver_id", friendIdArray)
+    .order("created_at", { ascending: false });
+
+  if (msgErr1 || msgErr2) {
+    console.error("Chat messages load error:", msgErr1 || msgErr2);
+  }
+
+  const latestByFriend = new Map();
+  [...(messagesSent || []), ...(messagesReceived || [])].forEach(msg => {
+    const friendId = msg.sender_id === currentUser.id ? msg.receiver_id : msg.sender_id;
+    if (!latestByFriend.has(friendId) || new Date(msg.created_at).getTime() > latestByFriend.get(friendId).time) {
+      latestByFriend.set(friendId, {
+        content: msg.content,
+        time: new Date(msg.created_at + "Z").getTime(),
+        created_at: msg.created_at,
+        sender_id: msg.sender_id
+      });
+    }
+  });
+
+  const friends = friendIdArray.map(id => ({
+    id,
+    profile: profileMap.get(id) || { id, username: id, avatar_url: null },
+    lastMessage: latestByFriend.get(id) || null
+  }));
+
+  friends.sort((a, b) => {
+    if (a.lastMessage && b.lastMessage) {
+      return b.lastMessage.time - a.lastMessage.time;
+    }
+    if (a.lastMessage) return -1;
+    if (b.lastMessage) return 1;
+    return (a.profile.username || "").localeCompare(b.profile.username || "");
+  });
+
+  for (const friend of friends) {
+    const avatar = friend.profile.avatar_url || "https://placehold.co/40x40?text=U";
+    const username = friend.profile.username || friend.id;
+
+    const preview = friend.lastMessage
+      ? (friend.lastMessage.content.length > 40 ? friend.lastMessage.content.slice(0, 40) + "…" : friend.lastMessage.content)
+      : "No messages yet.";
+
+    const time = friend.lastMessage
+      ? new Date(friend.lastMessage.created_at + "Z").toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      : "";
+
+    const unread = friend.lastMessage &&
+      friend.lastMessage.sender_id !== currentUser.id &&
+      (!lastOpenedChat[friend.id] || friend.lastMessage.time > lastOpenedChat[friend.id]);
+
+    const row = document.createElement("div");
+    row.style.display = "flex";
+    row.style.alignItems = "center";
+    row.style.gap = "12px";
+    row.style.padding = "12px 0";
+    row.style.borderBottom = "1px solid #222";
+    row.style.cursor = "pointer";
+    row.style.position = "relative";
+
+    row.innerHTML = `
+      <img src="${avatar}"
+           style="width:40px;height:40px;border-radius:50%;object-fit:cover;">
+      <div style="flex:1;display:flex;flex-direction:column;">
+        <div style="font-size:14px;font-weight:bold;">${username}</div>
+        <div style="font-size:12px;color:#aaa;">${preview}</div>
+      </div>
+      <div style="font-size:11px;color:#666;">${time}</div>
+      ${unread ? `
+        <div style="
+          position:absolute;
+          right:10px;
+          top:10px;
+          width:10px;
+          height:10px;
+          background:#ef4444;
+          border-radius:50%;
+        "></div>
+      ` : ""}
+    `;
+
+    row.onclick = () => openChatWindow(friend.id, username, avatar);
+    list.appendChild(row);
+  }
+}
+
+async function renderSocialPage() {
+  cleanupAI();
+  currentView = "social";
+  currentChatFriend = null;
+
+  document.getElementById("mainTitle").textContent = "Social";
+  document.getElementById("mainSubtitle").textContent = "Friends, chats, and connections";
+
+  songsGridEl.innerHTML = "";
+
+  const wrapper = document.createElement("div");
+  wrapper.style.padding = "20px";
+  wrapper.style.maxWidth = "800px";
+  wrapper.style.margin = "0 auto";
+  wrapper.style.width = "100%";
+
+  wrapper.innerHTML = `
+    <div style="display:flex;gap:8px;margin-bottom:20px;">
+      <input id="socialFriendSearchInput"
+             placeholder="Friend ID…"
+             style="flex:1;padding:10px;border:none;border-radius:6px;background:#282828;color:#fff;">
+      <button id="socialFriendSearchBtn"
+              style="padding:0 16px;border:none;border-radius:6px;background:#1DB954;color:#000;font-weight:bold;font-size:18px;cursor:pointer;">
+        ✈
+      </button>
+    </div>
+
+    <div style="font-size:14px;color:#aaa;margin-bottom:6px;">Friends</div>
+    <div id="socialFriendsRow"
+         style="display:flex;overflow-x:auto;gap:16px;padding-bottom:10px;margin-bottom:20px;">
+    </div>
+
+    <div style="font-size:14px;color:#aaa;margin-bottom:6px;">People You May Know</div>
+    <div id="socialSuggestionsRow"
+         style="display:flex;overflow-x:auto;gap:16px;padding-bottom:10px;margin-bottom:20px;">
+    </div>
+
+    <div style="font-size:14px;color:#aaa;margin-bottom:6px;">Chats</div>
+    <div id="socialChatsList"></div>
+  `;
+
+  songsGridEl.appendChild(wrapper);
+
+  document.getElementById("socialFriendSearchBtn").onclick = async () => {
+    const id = document.getElementById("socialFriendSearchInput").value.trim();
+    if (id) await loadPublicProfile(id);
+  };
+
+  await renderSocialFriendsRow();
+  await renderSocialSuggestionsRow();
+  await renderSocialChatsList();
+}
+async function renderHomePage() {
+  cleanupAI();
+  currentView = "home";
+  currentChatFriend = null;
+
+  document.getElementById("mainTitle").textContent = "Home";
+  document.getElementById("mainSubtitle").textContent = "Your dashboard";
+
+  songsGridEl.innerHTML = "";
+}
+
+/* PUBLIC PROFILE */
+async function renderPublicProfile(profile) {
+  cleanupAI();
+  currentView = "public-profile";
+  currentChatFriend = null;
+
+  document.getElementById("mainTitle").textContent = profile.username;
+  document.getElementById("mainSubtitle").textContent = "Public profile";
+
+  songsGridEl.innerHTML = "";
+
+  const container = document.createElement("div");
+  container.style.padding = "20px";
+  container.style.maxWidth = "590px";
+
+  const avatarUrl = profile.avatar_url || "https://placehold.co/200x200?text=User";
+
+  container.innerHTML = `
+    <div style="display:flex;gap:20px;align-items:center;margin-bottom:20px;">
+      <img src="${avatarUrl}"
+           style="width:120px;height:120px;border-radius:50%;object-fit:cover;">
+      <div>
+        <div style="font-size:22px;font-weight:bold;">${profile.username}</div>
+        <div style="font-size:13px;color:#aaa;margin-top:4px;">${profile.email}</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <div style="font-size:13px;color:#aaa;margin-bottom:4px;">Bio</div>
+      <div style="font-size:14px;">${profile.bio || "No bio yet."}</div>
+    </div>
+  `;
+
+  const mutualContainer = document.createElement("div");
+  mutualContainer.style.marginBottom = "16px";
+  mutualContainer.style.fontSize = "13px";
+  mutualContainer.style.color = "#aaa";
+  mutualContainer.textContent = "Mutual friends: loading...";
+  container.appendChild(mutualContainer);
+
+  loadMutualFriends(profile.id).then(count => {
+    mutualContainer.textContent = `Mutual friends: ${count}`;
+  });
+
+  if (currentUser && currentUser.id !== profile.id) {
+    const relationship = await getFriendRelationship(profile.id);
+
+    const actionWrapper = document.createElement("div");
+    actionWrapper.style.marginBottom = "20px";
+
+    const friendBtn = document.createElement("button");
+    friendBtn.className = "btn btn-primary";
+    friendBtn.style.marginRight = "10px";
+    friendBtn.style.minWidth = "120px";
+
+    if (!relationship || relationship.status === "declined") {
+      friendBtn.textContent = "Add Friend";
+      friendBtn.onclick = async () => {
+        friendBtn.textContent = "Pending...";
+        friendBtn.disabled = true;
+        const request = await sendFriendRequest(profile.id);
+        if (!request) {
+          friendBtn.textContent = "Add Friend";
+          friendBtn.disabled = false;
+          alert("Unable to send friend request.");
+        }
+      };
+      actionWrapper.appendChild(friendBtn);
+    } else if (relationship.status === "pending") {
+      if (relationship.requester_id === currentUser.id) {
+        friendBtn.textContent = "Cancel Request";
+        friendBtn.onclick = async () => {
+          const removed = await cancelFriendRequest(relationship.id);
+          if (removed) {
+            friendBtn.textContent = "Canceled";
+            friendBtn.disabled = true;
+          }
+        };
+        actionWrapper.appendChild(friendBtn);
+      } else {
+        friendBtn.textContent = "Accept";
+        friendBtn.onclick = async () => {
+          await acceptFriendRequest(relationship.id);
+          friendBtn.textContent = "Friends";
+          friendBtn.disabled = true;
+          if (declineBtn) declineBtn.disabled = true;
+          loadFriendCount(currentUser.id);
+          loadFriendsList(currentUser.id);
+          if (currentView === "social") {
+            await renderSocialPage();
+          }
+        };
+
+        const declineBtn = document.createElement("button");
+        declineBtn.className = "btn btn-secondary";
+        declineBtn.textContent = "Decline";
+        declineBtn.style.minWidth = "120px";
+        declineBtn.onclick = async () => {
+          await declineFriendRequest(relationship.id);
+          declineBtn.textContent = "Declined";
+          declineBtn.disabled = true;
+          if (friendBtn) friendBtn.disabled = true;
+        };
+
+        actionWrapper.appendChild(friendBtn);
+        actionWrapper.appendChild(declineBtn);
+      }
+    } else if (relationship.status === "accepted") {
+      friendBtn.textContent = "Friends";
+      friendBtn.disabled = true;
+      actionWrapper.appendChild(friendBtn);
+
+      const messageBtn = document.createElement("button");
+      messageBtn.className = "btn btn-secondary";
+      messageBtn.textContent = "Message";
+      messageBtn.style.minWidth = "120px";
+      messageBtn.onclick = () => {
+        openChatWindow(profile.id, profile.username || "User", profile.avatar_url || "https://placehold.co/40x40?text=U");
+      };
+      actionWrapper.appendChild(messageBtn);
+
+      const removeBtn = document.createElement("button");
+      removeBtn.className = "btn btn-secondary";
+      removeBtn.textContent = "Remove Friend";
+      removeBtn.style.background = "#dc2626";
+      removeBtn.style.borderColor = "#991b1b";
+      removeBtn.style.minWidth = "120px";
+      removeBtn.onclick = async () => {
+        const success = await unfriendUser(profile.id);
+        if (success) {
+          loadFriendsList(currentUser.id);
+          loadFriendCount(currentUser.id);
+          await renderPublicProfile(profile);
+        } else {
+          alert("Could not remove friend. Please try again.");
+        }
+      };
+      actionWrapper.appendChild(removeBtn);
+    }
+
+    container.appendChild(actionWrapper);
+  }
+
+  songsGridEl.appendChild(container);
+}
+
+/* CHAT */
+async function openChatWindow(friendId, friendName, friendAvatar) {
+  cleanupChatUI();
+  activeChatFriendId = friendId;
+  currentChatFriend = friendId;
+  lastOpenedChat[friendId] = Date.now();
+
+  cleanupAI();
+  currentView = "chat";
+
+  document.getElementById("mainTitle").textContent = friendName;
+  document.getElementById("mainSubtitle").textContent = "Chat";
+  songsGridEl.innerHTML = "";
+
+  const typingChannelName = getTypingChannelName(currentUser.id, friendId);
+  typingChannel = supabaseClient.channel(typingChannelName);
+
+  typingChannel
+    .on("broadcast", { event: "typing" }, (payload) => {
+      const { userId, isTyping } = payload.payload;
+
+      if (userId === friendId) {
+        showTypingIndicator(isTyping, friendName);
+      }
+    })
+    .subscribe();
+
+  const wrapper = document.createElement("div");
+  wrapper.style.padding = "20px";
+  wrapper.style.maxWidth = "800px";
+  wrapper.style.margin = "0 auto";
+  wrapper.style.width = "100%";
+
+  wrapper.innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <img src="${friendAvatar}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;">
+      <div>
+        <div style="font-weight:bold;font-size:18px;">${friendName}</div>
+        <div style="font-size:12px;color:#aaa;">Private chat</div>
+      </div>
+    </div>
+
+    <select id="themeSelect" style="margin-bottom:12px;padding:8px;border:none;border-radius:6px;background:#282828;color:#fff;">
+      <option value="default">Default</option>
+      <option value="purple">Purple</option>
+      <option value="blue">Blue</option>
+      <option value="pink">Pink</option>
+      <option value="green">Green</option>
+    </select>
+
+    <div id="chatMessages" style="position:relative;height:420px;overflow-y:auto;background:#181818;border:1px solid #282828;border-radius:8px;padding:12px;margin-bottom:12px;">
+      <div id="chatMessagesInner" style="padding-bottom:60px;"></div>
+      <div id="typingIndicator" class="typing-indicator" style="display:none;">
+        <span class="typing-dot"></span>
+        <span class="typing-dot"></span>
+        <span class="typing-dot"></span>
+        <span id="typingIndicatorText" style="color:#d7d7d7;"></span>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <input id="chatInput" placeholder="Type a message..." style="flex:1;padding:10px;border:none;border-radius:6px;background:#282828;color:#fff;">
+      <button id="sendChatBtn" class="btn btn-primary">Send</button>
+    </div>
+  `;
+
+  songsGridEl.appendChild(wrapper);
+
+  const messagesEl = document.getElementById("chatMessagesInner");
+  const inputEl = document.getElementById("chatInput");
+// typing indicator listener
+inputEl.addEventListener("input", () => {
+  if (!isCurrentlyTyping) {
+    isCurrentlyTyping = true;
+    sendTyping(true);
+  }
+
+  if (typingTimeout) clearTimeout(typingTimeout);
+
+  typingTimeout = setTimeout(() => {
+    isCurrentlyTyping = false;
+    sendTyping(false);
+  }, 1500);
+});
+  const sendBtn = document.getElementById("sendChatBtn");
+  const themeSelect = document.getElementById("themeSelect");
+
+  function applyTheme(theme) {
+    if (theme === "purple") {
+      messagesEl.style.background = "#1f1029";
+      messagesEl.style.borderColor = "#5b21b6";
+    } else if (theme === "blue") {
+      messagesEl.style.background = "#0f172a";
+      messagesEl.style.borderColor = "#2563eb";
+    } else if (theme === "pink") {
+      messagesEl.style.background = "#2b0b1f";
+      messagesEl.style.borderColor = "#db2777";
+    } else if (theme === "green") {
+      messagesEl.style.background = "#022c22";
+      messagesEl.style.borderColor = "#16a34a";
+    } else {
+      messagesEl.style.background = "#181818";
+      messagesEl.style.borderColor = "#282828";
+    }
+  }
+
+  themeSelect.onchange = () => applyTheme(themeSelect.value);
+  applyTheme("default");
+async function loadNotifications() {
+  // Show loading state
+  notificationsList.innerHTML = "";
+
+  // Load normal notifications
+  const { data: notes } = await supabaseClient
+    .from("notifications")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  // Load incoming friend requests
+  const { data: requests } = await supabaseClient
+    .from("follows")
+    .select("id, requester_id, requester:requester_id(username, avatar_url)")
+    .eq("receiver_id", currentUser.id)
+    .eq("status", "pending");
+
+  const hasRequests = Array.isArray(requests) && requests.length > 0;
+  const hasNotes = Array.isArray(notes) && notes.length > 0;
+
+  /* Add sample notifications if none exist */
+  const sampleNotifications = [
+    {
+      img: "https://i.pravatar.cc/100?img=12",
+      text: "<b>@coolguy12</b> sent you a friend request!"
+    },
+    {
+      img: "https://i.pravatar.cc/100?img=5",
+      text: "<b>@sunnyday</b> liked your status!"
+    },
+    {
+      img: "https://i.pravatar.cc/100?img=33",
+      text: "<b>@artist_ella</b> mentioned you in a comment!"
+    }
+  ];
+
+  /* Add friend requests with action buttons */
+  if (hasRequests) {
+    requests.forEach(req => {
+      const avatar = req.requester?.avatar_url || "https://i.pravatar.cc/100?img=1";
+      const username = req.requester?.username || "Unknown User";
+      const requestId = req.id;
+
+      const itemDiv = document.createElement("div");
+      itemDiv.style.display = "flex";
+      itemDiv.style.alignItems = "center";
+      itemDiv.style.padding = "12px";
+      itemDiv.style.marginBottom = "10px";
+      itemDiv.style.borderRadius = "12px";
+      itemDiv.style.background = "#181818";
+      itemDiv.style.gap = "12px";
+      itemDiv.style.transition = "background 0.2s";
+
+      itemDiv.innerHTML = `
+        <img src="${avatar}" alt="${username}" style="
+          width: 48px;
+          height: 48px;
+          border-radius: 50%;
+          object-fit: cover;
+          flex-shrink: 0;
+        ">
+        <div style="flex: 1; min-width: 0;">
+          <p style="margin: 0; font-size: 14px; line-height: 1.3; color: #ddd;">
+            <b style="color: #fff;">@${username}</b> sent you a friend request!
+          </p>
+        </div>
+        <div style="display: flex; gap: 6px; flex-shrink: 0;">
+          <button class="accept-btn-${requestId}" style="
+            background: #1db954;
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+          ">Accept</button>
+          <button class="decline-btn-${requestId}" style="
+            background: #282828;
+            color: #fff;
+            border: 1px solid #444;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+          ">Decline</button>
+        </div>
+      `;
+
+      itemDiv.onmouseenter = () => itemDiv.style.background = "#222";
+      itemDiv.onmouseleave = () => itemDiv.style.background = "#181818";
+
+      notificationsList.prepend(itemDiv);
+
+      // Set up button handlers
+      document.querySelector(`.accept-btn-${requestId}`).onclick = async (e) => {
+        e.stopPropagation();
+        await acceptFriendRequest(requestId);
+        itemDiv.style.opacity = "0.5";
+        itemDiv.style.pointerEvents = "none";
+        setTimeout(() => {
+          loadNotifications();
+          loadFriendsList(currentUser.id);
+        }, 300);
+      };
+
+      document.querySelector(`.decline-btn-${requestId}`).onclick = async (e) => {
+        e.stopPropagation();
+        await declineFriendRequest(requestId);
+        itemDiv.style.opacity = "0.5";
+        itemDiv.style.pointerEvents = "none";
+        setTimeout(() => {
+          loadNotifications();
+        }, 300);
+      };
+    });
+  }
+
+  /* Add normal notifications */
+  if (hasNotes) {
+    notes.forEach(n => {
+      addNotificationItem("https://i.pravatar.cc/100?img=8", `<b>Notification:</b> ${n.message}`);
+    });
+  }
+
+  /* Show sample notifications if none exist */
+  if (!hasRequests && !hasNotes) {
+    sampleNotifications.forEach(notif => {
+      addNotificationItem(notif.img, notif.text);
+    });
+  }
+
+  function addNotificationItem(img, text) {
+    const div = document.createElement("div");
+    div.className = "notif";
+    div.innerHTML = `
+      <img src="${img}" alt="avatar">
+      <p>${text}</p>
+    `;
+    notificationsList.prepend(div);
+  }
+}
+
+  async function loadChatMessages() {
+    const { data, error } = await supabaseClient
+      .from("messages")
+      .select("*")
+      .or(
+        `and(sender_id.eq.${currentUser.id},receiver_id.eq.${friendId}),` +
+        `and(sender_id.eq.${friendId},receiver_id.eq.${currentUser.id})`
+      )
+      .order("created_at", { ascending: true });
+
+    if (error) {
+      console.error("Load chat error:", error);
+      return;
+    }
+
+    messagesEl.innerHTML = "";
+
+    data.forEach(msg => {
+      const isMine = msg.sender_id === currentUser.id;
+      const bubble = document.createElement("div");
+      bubble.style.display = "flex";
+      bubble.style.justifyContent = isMine ? "flex-end" : "flex-start";
+      bubble.style.marginBottom = "8px";
+
+      bubble.innerHTML = `
+        <div style="
+          max-width:70%;
+          padding:10px 12px;
+          border-radius:12px;
+          background:${isMine ? "#1DB954" : "#333"};
+          color:${isMine ? "#000" : "#fff"};
+        ">
+          <div>${msg.content}</div>
+          <div style="font-size:11px;opacity:0.7;margin-top:4px;">
+           ${new Date(msg.created_at + "Z").toLocaleTimeString()}
+          </div>
+        </div>
+      `;
+
+      messagesEl.appendChild(bubble);
+    });
+
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+ async function sendMessage() {
+  const content = inputEl.value.trim();
+  if (!content) return;
+
+  // stop typing
+  if (isCurrentlyTyping) {
+    isCurrentlyTyping = false;
+    sendTyping(false);
+  }
+
+  const { error } = await supabaseClient.from("messages").insert({
+    sender_id: currentUser.id,
+    receiver_id: friendId,
+    content
+  });
+
+  if (error) {
+    console.error("Send message error:", error);
+    return;
+  }
+
+  inputEl.value = "";
+  await loadChatMessages();
+}
+  sendBtn.onclick = sendMessage;
+  inputEl.onkeydown = (e) => {
+    if (e.key === "Enter") sendMessage();
+  };
+
+  await loadChatMessages();
+
+  chatListener = supabaseClient
+    .channel(getChatChannelName(currentUser.id, friendId))
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "messages"
+      },
+      (payload) => {
+        const msg = payload.new;
+
+        const isRelevant =
+          (msg.sender_id === currentUser.id && msg.receiver_id === friendId) ||
+          (msg.sender_id === friendId && msg.receiver_id === currentUser.id);
+
+        if (isRelevant) loadChatMessages();
+      }
+    )
+    .subscribe();
+}
+
+/* EDIT PROFILE IN PANEL */
+function openEditProfileInPanel(profile) {
+  // For new users, use the provided profile or currentProfile
+  const profileToEdit = profile || currentProfile;
+  if (!profileToEdit) return;
+
+  // Ensure currentProfile is set for new users
+  if (!currentProfile && profileToEdit) {
+    currentProfile = profileToEdit;
+  }
+
+  const profilePanelContent = document.getElementById("profilePanelContent");
+
+  profilePanelContent.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <h2 style="margin:0;">Edit Profile</h2>
+      <button id="backFromEditBtn" style="background:none;border:none;color:#fff;font-size:24px;cursor:pointer;padding:0;width:32px;height:32px;display:flex;align-items:center;justify-content:center;">←</button>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <div class="field-label">Username</div>
+      <input id="panelEditUsername" class="auth-input" type="text" placeholder="Username" value="${profileToEdit.username || ''}" />
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <div class="field-label">Bio</div>
+      <textarea id="panelEditBio" placeholder="Bio"
+        style="width:100%;min-height:80px;border:none;border-radius:6px;background:#282828;color:#fff;padding:8px;resize:vertical;"></textarea>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <div class="field-label">Profile picture</div>
+      <input type="file" id="panelEditAvatar" accept="image/*" style="margin-top:4px;">
+    </div>
+
+    <div style="display:flex;gap:8px;">
+      <button id="panelSaveProfileChanges" class="btn btn-primary" style="flex:1;">Save changes</button>
+      <button id="panelCancelEdit" class="btn btn-secondary" style="flex:1;">Cancel</button>
+    </div>
+  `;
+
+  document.getElementById("panelEditBio").value = profileToEdit.bio || "";
+
+  document.getElementById("backFromEditBtn").onclick = async (e) => {
+    e.stopPropagation();
+    const updated = await loadUserProfile();
+    renderUserProfile(updated);
+  };
+
+  document.getElementById("panelCancelEdit").onclick = async (e) => {
+    e.stopPropagation();
+    const updated = await loadUserProfile();
+    renderUserProfile(updated);
+  };
+
+  document.getElementById("panelSaveProfileChanges").onclick = async (e) => {
+    e.stopPropagation();
+    if (!currentUser) {
+      alert("Not logged in. Please log in first.");
+      return;
+    }
+    
+    const username = document.getElementById("panelEditUsername").value.trim();
+    const bio = document.getElementById("panelEditBio").value.trim();
+    const avatarFile = document.getElementById("panelEditAvatar").files[0];
+
+    if (!username) {
+      alert("Username is required.");
+      return;
+    }
+
+    let avatar_url = currentProfile?.avatar_url || null;
+
+    if (avatarFile) {
+      const path = `${currentUser.id}/${Date.now()}_${avatarFile.name}`;
+      const { data, error } = await supabaseClient.storage
+        .from("avatars")
+        .upload(path, avatarFile, { upsert: true });
+      if (!error && data) {
+        const { data: publicData } = supabaseClient
+          .storage
+          .from("avatars")
+          .getPublicUrl(path);
+        avatar_url = publicData.publicUrl;
+        console.log("Avatar uploaded:", avatar_url);
+      } else {
+        console.error("Avatar upload error:", error);
+        alert("Error uploading avatar. Please try again.");
+        return;
+      }
+    }
+
+    // Use upsert to handle both new and existing profiles
+    const upsertData = {
+      id: currentUser.id,
+      email: currentUser.email,
+      username,
+      bio,
+      avatar_url,
+      updated_at: new Date().toISOString()
+    };
+    
+    console.log("Upserting profile with:", upsertData);
+
+    const { data: upsertResult, error: upsertError } = await supabaseClient
+      .from("profiles")
+      .upsert(upsertData, { onConflict: "id" })
+      .select();
+
+    if (upsertError) {
+      console.error("Profile upsert error:", upsertError);
+      alert("Error saving profile: " + upsertError.message);
+      return;
+    }
+
+    console.log("Profile upsert result:", upsertResult);
+
+    if (!upsertResult || upsertResult.length === 0) {
+      alert("Profile upsert failed - please try again.");
+      return;
+    }
+
+    console.log("Profile saved successfully");
+    alert("Profile saved successfully!");
+    
+    // Update currentProfile directly from the result
+    currentProfile = upsertResult[0];
+    renderUserProfile(currentProfile);
+  };
+}
+
+/* EDIT PROFILE MODAL */
+function openEditProfileModal() {
+  if (!currentProfile) return;
+  document.getElementById("editUsername").value = currentProfile.username || "";
+  document.getElementById("editBio").value = currentProfile.bio || "";
+  document.getElementById("editProfileModal").classList.add("active");
+}
+
+document.getElementById("saveProfileChanges").onclick = async () => {
+  if (!currentUser) return;
+  const username = document.getElementById("editUsername").value.trim();
+  const bio = document.getElementById("editBio").value.trim();
+  const avatarFile = document.getElementById("editAvatar").files[0];
+
+  let avatar_url = currentProfile?.avatar_url || null;
+
+  if (avatarFile) {
+    const path = `${currentUser.id}/${Date.now()}_${avatarFile.name}`;
+    const { data, error } = await supabaseClient.storage
+      .from("avatars")
+      .upload(path, avatarFile, { upsert: true });
+    if (!error) {
+      const { data: publicData } = supabaseClient
+        .storage
+        .from("avatars")
+        .getPublicUrl(path);
+      avatar_url = publicData.publicUrl;
+    } else {
+      console.error("Avatar upload error:", error);
+    }
+  }
+
+  const { error: updateError } = await supabaseClient
+    .from("profiles")
+    .update({
+      username,
+      bio,
+      avatar_url,
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", currentUser.id);
+
+  currentProfile.avatar_url = avatar_url;
+  const avatarImg = document.getElementById("profileAvatar");
+  if (avatarImg && avatar_url) {
+    avatarImg.src = avatar_url;
+  }
+  if (updateError) {
+    console.error("Profile update error:", updateError);
+  }
+
+  document.getElementById("editProfileModal").classList.remove("active");
+  const updated = await loadUserProfile();
+  renderUserProfile(updated);
+  document.getElementById("editAvatar").value = "";
+};
+
+document.getElementById("editProfileModal").onclick = (e) => {
+  if (e.target === document.getElementById("editProfileModal")) {
+    document.getElementById("editProfileModal").classList.remove("active");
+  }
+};
+function cleanupAI() {
+  // Remove Chatling inline bot container content
+  const inlineBot = document.getElementById("chtl-inline-bot");
+  if (inlineBot) inlineBot.innerHTML = "";
+
+  // Remove Chatling script tags
+  document.querySelectorAll("script[src*='chatling'], script[src*='chtl']").forEach(el => el.remove());
+
+  // Remove Chatling iframes
+  document.querySelectorAll("iframe[src*='chatling'], iframe[src*='chtl']").forEach(el => el.remove());
+
+  // Remove Chatling containers
+  document.querySelectorAll("div[id*='chtl'], div[class*='chtl'], div[id*='chatling'], div[class*='chatling']").forEach(el => el.remove());
+
+  // Remove Chatling custom elements
+  document.querySelectorAll("chatling-widget, chtl-widget").forEach(el => el.remove());
+
+  // Remove Chatling config objects
+  if (window.chtlConfig) delete window.chtlConfig;
+  if (window.chtl) delete window.chtl;
+
+  // Clear AI message area if it exists
+  const aiMessagesEl = document.getElementById("aiMessages");
+  if (aiMessagesEl) aiMessagesEl.innerHTML = "";
+}
+
+async function renderAIPage() {
+  cleanupAI();
+  currentView = "ai";
+  currentChatFriend = null;
+  document.getElementById("mainTitle").textContent = "AI";
+  document.getElementById("mainSubtitle").textContent = "Chat With AI.";
+
+  songsGridEl.innerHTML = "";
+
+  const wrapper = document.createElement("div");
+  wrapper.style.padding = "20px";
+  wrapper.style.maxWidth = "900px";
+  wrapper.style.margin = "0 auto";
+
+  wrapper.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="
+        font-size:12px;
+        padding:4px 10px;
+        border-radius:999px;
+        background:rgba(22,163,74,0.12);
+        color:#4ade80;
+        border:1px solid rgba(34,197,94,0.5);
+        display:flex;
+        align-items:center;
+        gap:6px;
+      ">
+        <div style="width:6px;height:6px;border-radius:50%;background:#4ade80;"></div>
+        Online
+      </div>
+    </div>
+
+    <div id="chtl-inline-bot"
+         style="width:100%;height:520px;border:1px solid rgba(15,23,42,0.9);border-radius:14px;overflow:hidden;">
+    </div>
+  `;
+
+  songsGridEl.appendChild(wrapper);
+
+  // Load Chatling script if not already loaded
+  if (!document.getElementById("chtl-script")) {
+    const script = document.createElement("script");
+    script.id = "chtl-script";
+    script.async = true;
+    script.type = "text/javascript";
+    script.src = "https://chatling.ai/js/embed.js";
+    script.setAttribute("data-id", "8273582981");
+    script.setAttribute("data-display", "page_inline");
+    document.body.appendChild(script);
+  }
+
+  // Chatling config
+  window.chtlConfig = {
+    chatbotId: "8273582981",
+    display: "page_inline"
+  };
+}
+function applyAIBackground(theme) {
+  const bg = document.getElementById("aiBackground");
+
+  if (theme === "nebula") {
+    bg.style.background = "radial-gradient(circle at 20% 20%, #6d28d9, #000)";
+  } else if (theme === "waves") {
+    bg.style.background = "linear-gradient(135deg, #0ea5e9, #1e3a8a)";
+  } else if (theme === "grid") {
+    bg.style.background = `
+      repeating-linear-gradient(0deg, #333 0, #333 1px, transparent 1px, transparent 40px),
+      repeating-linear-gradient(90deg, #333 0, #333 1px, transparent 1px, transparent 40px)
+    `;
+  } else {
+    bg.style.background = "none";
+  }
+}
+function setupAIHandlers() {
+  document.getElementById("aiThemeSelect").onchange = (e) => {
+    applyAIBackground(e.target.value);
+  };
+
+  document.addEventListener("click", (e) => {
+  if (e.target && e.target.id === "aiSendBtn") {
+    sendAIMessage();
+  }
+});
+
+
+  document.getElementById("aiInput").onkeydown = (e) => {
+    if (e.key === "Enter") sendAIMessage();
+  };
+}
+function applyAIBackground(theme) {
+  const bg = document.getElementById("aiBackground");
+
+  if (theme === "nebula") {
+    bg.style.background = "radial-gradient(circle at 20% 20%, #6d28d9, #000)";
+  } else if (theme === "waves") {
+    bg.style.background = "linear-gradient(135deg, #0ea5e9, #1e3a8a)";
+  } else if (theme === "grid") {
+    bg.style.background = `
+      repeating-linear-gradient(0deg, #333 0, #333 1px, transparent 1px, transparent 40px),
+      repeating-linear-gradient(90deg, #333 0, #333 1px, transparent 1px, transparent 40px)
+    `;
+  } else {
+    bg.style.background = "none";
+  }
+}
+
+/* NAVIGATION */
+function setActiveNav(id) {
+  // Toggle AI visibility class on body
+  if (id === "navAI") {
+    document.body.classList.add("ai-active");
+  } else {
+    document.body.classList.remove("ai-active");
+    cleanupAI();
+  }
+
+  document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+document.getElementById("navHome").onclick = () => {
+  cleanupAI();
+  setActiveNav("navHome");
+  renderHomePage();
+};
+
+
+document.getElementById("navProfile").onclick = async () => {
+  const profile = await loadUserProfile();
+  renderUserProfile(profile);
+};
+
+
+document.getElementById("navSocial").onclick = () => {
+  setActiveNav("navSocial");
+  renderSocialPage();
+};
+
+
+document.getElementById("navAI").onclick = () => {
+  setActiveNav("navAI");
+  renderAIPage();
+};
+document.getElementById("navMap").onclick = () => {
+  setActiveNav("navMap");
+  renderMapPage();
+};
+
+async function sendAIMessage() {
+  const input = document.getElementById("aiInput");
+  const messagesEl = document.getElementById("aiMessages");
+
+  const text = input.value.trim();
+  if (!text) return;
+
+  // Show user message
+  const userBubble = document.createElement("div");
+  userBubble.style.marginBottom = "10px";
+  userBubble.innerHTML = `
+    <div style="text-align:right;">
+      <div style="
+        display:inline-block;
+        background:#1DB954;
+        color:#000;
+        padding:10px 12px;
+        border-radius:12px;
+        max-width:70%;
+      ">${text}</div>
+    </div>
+  `;
+  messagesEl.appendChild(userBubble);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+
+  input.value = "";
+
+  // Generate a sessionId if not already created
+  if (!window.aiSessionId) {
+    window.aiSessionId = crypto.randomUUID();
+  }
+
+  // Always use the logged-in user's UUID
+  const userId = currentUser.id;
+
+  // Call your Supabase Edge Function
+ const response = await fetch("/functions/v1/qwen", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ message: text })
+});
+
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    data = { reply: "Error: invalid response from AI." };
+  }
+
+ const reply =
+  data?.[0]?.generated_text ||
+  data?.generated_text ||
+  data?.reply ||
+  "Error: no reply.";
+
+
+
+  // Show AI reply
+  const aiBubble = document.createElement("div");
+  aiBubble.style.marginBottom = "10px";
+  aiBubble.innerHTML = `
+    <div style="text-align:left;">
+      <div style="
+        display:inline-block;
+        background:#333;
+        color:#fff;
+        padding:10px 12px;
+        border-radius:12px;
+        max-width:70%;
+      ">${reply}</div>
+    </div>
+  `;
+  messagesEl.appendChild(aiBubble);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+/* ---------------------------
+   WIDGET REGISTRY
+---------------------------- */
+
+const widgetRegistry = {
+  clock: renderClockWidget,
+  weather: renderWeatherWidget,
+  navShortcut: renderNavShortcutWidget
+};
+
+/* ---------------------------
+   CLOCK WIDGET
+---------------------------- */
+function renderClockWidget(settings = {}) {
+  const timezone = settings.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+  const el = document.createElement("div");
+el.classList.add("widget", settings.size || "s");
+
+  el.style.padding = "16px";
+  el.style.background = "#181818";
+  el.style.borderRadius = "10px";
+  el.style.marginBottom = "16px";
+
+  const timeEl = document.createElement("div");
+  timeEl.style.fontSize = "28px";
+  timeEl.style.fontWeight = "bold";
+
+  function updateClock() {
+    const now = new Date();
+    const formatted = now.toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      timeZone: timezone
+    });
+    timeEl.textContent = formatted;
+  }
+
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  const tzLabel = document.createElement("div");
+  tzLabel.style.fontSize = "12px";
+  tzLabel.style.color = "#aaa";
+  tzLabel.textContent = timezone;
+
+  el.appendChild(timeEl);
+  el.appendChild(tzLabel);
+const resize = document.createElement("div");
+resize.className = "widget-resize";
+el.appendChild(resize);
+
+  return el;
+}
+
+/* ---------------------------
+   WEATHER WIDGET
+---------------------------- */
+function renderWeatherWidget(settings = {}) {
+  const city = settings.city || "New York";
+
+  const el = document.createElement("div");
+el.classList.add("widget", settings.size || "s");
+
+  el.style.padding = "16px";
+  el.style.background = "#181818";
+  el.style.borderRadius = "10px";
+  el.style.marginBottom = "16px";
+  el.textContent = "Loading weather…";
+
+  // Example: New York coordinates
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=40.71&longitude=-74.01&current_weather=true`)
+    .then(res => res.json())
+    .then(data => {
+      const w = data.current_weather;
+      el.innerHTML = `
+        <div style="font-size:20px;font-weight:bold;">${city}</div>
+        <div style="font-size:32px;margin-top:6px;">${w.temperature}°C</div>
+        <div style="font-size:14px;color:#aaa;">Weather code: ${w.weathercode}</div>
+      `;
+    });
+const resize = document.createElement("div");
+resize.className = "widget-resize";
+el.appendChild(resize);
+
+  return el;
+}
+
+/* ---------------------------
+   NAV SHORTCUT WIDGET
+---------------------------- */
+function renderNavShortcutWidget(settings = {}) {
+  const target = settings.target || "Home";
+
+  const el = document.createElement("button");
+  el.style.padding = "16px";
+  el.style.background = "#1DB954";
+  el.style.color = "#000";
+  el.style.borderRadius = "10px";
+  el.style.fontWeight = "bold";
+  el.style.cursor = "pointer";
+  el.style.marginBottom = "16px";
+  el.textContent = `Go to ${target}`;
+
+  el.onclick = () => {
+    const navId = "nav" + target.charAt(0).toUpperCase() + target.slice(1);
+    const navBtn = document.getElementById(navId);
+    if (navBtn) navBtn.click();
+  };
+const resize = document.createElement("div");
+resize.className = "widget-resize";
+el.appendChild(resize);
+
+  return el;
+}
+/* ---------------------------
+   LOAD USER WIDGET LAYOUT
+---------------------------- */
+async function loadUserWidgetLayout() {
+  if (!currentUser) return { widgets: [] };
+
+  const { data, error } = await supabaseClient
+    .from("home_widgets")
+    .select("widgets")
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+
+  if (error || !data) {
+    return { widgets: [] };
+  }
+
+  return data;
+}
+
+/* ---------------------------
+   SAVE USER WIDGET LAYOUT
+---------------------------- */
+async function saveUserWidgetLayout(widgets) {
+  if (!currentUser) return;
+
+  const { error } = await supabaseClient
+    .from("home_widgets")
+    .upsert({
+      user_id: currentUser.id,
+      widgets,
+      updated_at: new Date().toISOString()
+    });
+
+  if (error) console.error("Save layout error:", error);
+}
+function openCustomizeHome(currentWidgets) {
+  songsGridEl.innerHTML = "";
+
+  const title = document.createElement("h2");
+  title.textContent = "Customize Home";
+  title.style.marginBottom = "20px";
+  songsGridEl.appendChild(title);
+
+  const list = document.createElement("div");
+  list.style.display = "flex";
+  list.style.flexDirection = "column";
+  list.style.gap = "10px";
+  songsGridEl.appendChild(list);
+
+  // Show current widgets
+  currentWidgets.forEach((w, index) => {
+    const row = document.createElement("div");
+    row.style.display = "flex";
+    row.style.justifyContent = "space-between";
+    row.style.alignItems = "center";
+    row.style.padding = "10px";
+    row.style.background = "#181818";
+    row.style.borderRadius = "8px";
+
+   row.innerHTML = `
+  <div style="flex:1;">${w.type}</div>
+
+  <select id="size_${index}" style="
+    background:#181818;
+    color:#fff;
+    border:1px solid #333;
+    border-radius:6px;
+    padding:6px;
+    margin-right:10px;
+  ">
+    <option value="xs">XS</option>
+    <option value="s">S</option>
+    <option value="m">M</option>
+    <option value="l">L</option>
+    <option value="xl">XL</option>
+  </select>
+
+  <button class="btn btn-secondary btn-animated" id="remove_${index}">Remove</button>
+`;
+document.getElementById(`size_${index}`).value = w.settings.size || "s";
+
+document.getElementById(`size_${index}`).onchange = (e) => {
+  w.settings.size = e.target.value;
+  saveUserWidgetLayout(currentWidgets);
+};
+
+    list.appendChild(row);
+
+    document.getElementById(`remove_${index}`).onclick = () => {
+      currentWidgets.splice(index, 1);
+      saveUserWidgetLayout(currentWidgets);
+      openCustomizeHome(currentWidgets);
+    };
+  });
+
+  // Add widget selector
+  const addBtn = document.createElement("button");
+  addBtn.textContent = "Add Widget";
+  addBtn.className = "btn btn-primary";
+  addBtn.style.marginTop = "20px";
+  songsGridEl.appendChild(addBtn);
+
+  addBtn.onclick = () => openAddWidgetMenu(currentWidgets);
+
+  // Done button
+  const doneBtn = document.createElement("button");
+  doneBtn.textContent = "Done";
+  doneBtn.className = "btn btn-secondary";
+  doneBtn.style.marginTop = "10px";
+  doneBtn.onclick = () => renderHomePage();
+
+  songsGridEl.appendChild(doneBtn);
+}
+function openAddWidgetMenu(currentWidgets) {
+  songsGridEl.innerHTML = "<h2>Add a Widget</h2>";
+
+  Object.keys(widgetRegistry).forEach(type => {
+    const btn = document.createElement("button");
+    btn.textContent = type;
+    btn.className = "btn btn-secondary";
+    btn.style.display = "block";
+    btn.style.marginBottom = "10px";
+
+    btn.onclick = () => {
+      currentWidgets.push({ type, settings: {} });
+      saveUserWidgetLayout(currentWidgets);
+      openCustomizeHome(currentWidgets);
+    };
+
+    songsGridEl.appendChild(btn);
+  });
+
+  const backBtn = document.createElement("button");
+  backBtn.textContent = "Back";
+  backBtn.className = "btn btn-secondary";
+  backBtn.onclick = () => openCustomizeHome(currentWidgets);
+
+  songsGridEl.appendChild(backBtn);
+}
+/* ---------------------------
+   DRAG & DROP SYSTEM
+---------------------------- */
+
+let dragData = null;
+
+function enableWidgetDragging(el, widget, widgets, saveLayout) {
+  el.onmousedown = (e) => {
+    if (e.target.classList.contains("widget-resize")) return;
+
+    dragData = {
+      el,
+      widget,
+      widgets,
+      startX: e.clientX,
+      startY: e.clientY,
+      startLeft: el.offsetLeft,
+      startTop: el.offsetTop
+    };
+
+    el.classList.add("dragging");
+    document.onmousemove = dragMove;
+    document.onmouseup = dragEnd;
+  };
+}
+
+function dragMove(e) {
+  if (!dragData) return;
+
+  const dx = e.clientX - dragData.startX;
+  const dy = e.clientY - dragData.startY;
+
+  dragData.el.style.position = "absolute";
+  dragData.el.style.left = dragData.startLeft + dx + "px";
+  dragData.el.style.top = dragData.startTop + dy + "px";
+}
+
+function dragEnd() {
+  if (!dragData) return;
+
+  dragData.el.classList.remove("dragging");
+
+  // Snap to grid
+  const gridSize = 160; // width of a grid cell
+  const snappedX = Math.round(dragData.el.offsetLeft / gridSize);
+  const snappedY = Math.round(dragData.el.offsetTop / 120);
+
+  dragData.widget.x = snappedX;
+  dragData.widget.y = snappedY;
+
+  dragData.saveLayout(dragData.widgets);
+
+  dragData.el.style.left = "";
+  dragData.el.style.top = "";
+  dragData.el.style.position = "";
+
+  dragData = null;
+  document.onmousemove = null;
+  document.onmouseup = null;
+}
+/* ---------------------------
+   RESIZE SYSTEM
+---------------------------- */
+
+function enableWidgetResize(el, widget, widgets, saveLayout) {
+  const handle = el.querySelector(".widget-resize");
+  if (!handle) return;
+
+  handle.onmousedown = (e) => {
+    e.stopPropagation();
+
+    const startY = e.clientY;
+    const startHeight = el.offsetHeight;
+
+    document.onmousemove = (ev) => {
+      const dy = ev.clientY - startY;
+      const newHeight = startHeight + dy;
+
+      // Snap to size categories
+      if (newHeight < 140) widget.settings.size = "xs";
+      else if (newHeight < 220) widget.settings.size = "s";
+      else if (newHeight < 320) widget.settings.size = "m";
+      else if (newHeight < 420) widget.settings.size = "l";
+      else widget.settings.size = "xl";
+
+      el.className = "widget " + widget.settings.size;
+    };
+
+    document.onmouseup = () => {
+      saveLayout(widgets);
+      document.onmousemove = null;
+      document.onmouseup = null;
+    };
+  };
+}
+
+let map;
+let friendMarkers = {};
+let placeMarkers = [];
+let routeLayer = null;
+async function initMap() {
+  map = L.map("mapContainer").setView([30.4, -90.4], 13);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "© OpenStreetMap"
+  }).addTo(map);
+
+  // Show your own location
+  map.locate({ setView: true, maxZoom: 16 });
+
+  map.on("locationfound", (e) => {
+    L.circleMarker(e.latlng, {
+      radius: 8,
+      color: "#8B5CF6",
+      fillColor: "#C084FC",
+      fillOpacity: 0.9
+    }).addTo(map);
+  });
+
+  await loadPlaces();
+  subscribeToFriendLocations();
+  setupDirectionsUI();
+}
+async function loadPlaces() {
+  const { data, error } = await supabaseClient
+    .from("places")
+    .select("id, name, lat, lng, category, score")
+    .order("score", { ascending: false });
+
+  if (error) return console.error(error);
+
+  placeMarkers.forEach(m => map.removeLayer(m));
+  placeMarkers = [];
+
+  data.forEach(place => {
+    const marker = L.marker([place.lat, place.lng], {
+      icon: L.divIcon({
+        className: "place-marker",
+        html: `
+          <div style="
+            padding:4px 8px;
+            border-radius:999px;
+            background:rgba(15,23,42,0.9);
+            color:#fff;
+            font-size:11px;
+            border:1px solid rgba(148,163,184,0.6);
+            box-shadow:0 0 10px rgba(15,23,42,0.9);
+            white-space:nowrap;
+          ">
+            ${place.name}
+          </div>
+        `
+      })
+    }).addTo(map);
+
+    marker.on("click", () => openPlacePopup(place));
+
+    placeMarkers.push(marker);
+  });
+}
+async function openPlacePopup(place) {
+  const popupContent = document.createElement("div");
+  popupContent.style.maxWidth = "260px";
+  popupContent.innerHTML = `
+    <div style="font-weight:bold;font-size:14px;margin-bottom:4px;">
+      ${place.name}
+    </div>
+    <div style="font-size:12px;color:#aaa;margin-bottom:8px;">
+      ${place.category || "Place"}
+    </div>
+    <div id="placePosts_${place.id}" style="display:flex;gap:4px;overflow-x:auto;"></div>
+    <button id="directionsTo_${place.id}" style="
+      margin-top:8px;
+      padding:6px 10px;
+      font-size:12px;
+      border:none;
+      border-radius:6px;
+      background:#8B5CF6;
+      color:#fff;
+      cursor:pointer;
+    ">
+      Directions
+    </button>
+  `;
+
+  L.popup()
+    .setLatLng([place.lat, place.lng])
+    .setContent(popupContent)
+    .openOn(map);
+
+  loadPlacePosts(place.id);
+
+  popupContent
+    .querySelector(`#directionsTo_${place.id}`)
+    .onclick = () => startDirectionsTo(place.lat, place.lng);
+}
+async function loadPlacePosts(placeId) {
+  const container = document.getElementById(`placePosts_${placeId}`);
+  if (!container) return;
+
+  const { data, error } = await supabaseClient
+    .from("place_posts")
+    .select("image_url, caption")
+    .eq("place_id", placeId)
+    .order("created_at", { ascending: false })
+    .limit(10);
+
+  if (error) return console.error(error);
+
+  if (!data.length) {
+    container.innerHTML = `<div style="font-size:11px;color:#666;">No posts yet.</div>`;
+    return;
+  }
+
+  container.innerHTML = "";
+
+  data.forEach(post => {
+    const img = document.createElement("img");
+    img.src = post.image_url;
+    img.style.width = "60px";
+    img.style.height = "60px";
+    img.style.objectFit = "cover";
+    img.style.borderRadius = "8px";
+    img.title = post.caption || "";
+    container.appendChild(img);
+  });
+}
+function subscribeToFriendLocations() {
+  supabaseClient
+    .channel("realtime-locations")
+    .on(
+      "postgres_changes",
+      {
+        event: "UPDATE",
+        schema: "public",
+        table: "locations"
+      },
+      (payload) => updateFriendMarker(payload.new)
+    )
+    .subscribe();
+}
+
+function startLocationSharing() {
+  if (!currentUser) return;
+
+  setInterval(() => {
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      await supabaseClient
+        .from("locations")
+        .upsert({
+          user_id: currentUser.id,
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          updated_at: new Date().toISOString()
+        });
+    });
+  }, 8000);
+}
+function updateFriendMarker(loc) {
+  if (loc.user_id === currentUser.id) return;
+
+  const latlng = [loc.lat, loc.lng];
+
+  if (friendMarkers[loc.user_id]) {
+    friendMarkers[loc.user_id].setLatLng(latlng);
+  } else {
+    friendMarkers[loc.user_id] = L.marker(latlng, {
+      icon: L.divIcon({
+        className: "friend-marker",
+        html: `
+          <div style="
+            width:18px;
+            height:18px;
+            background:#22c55e;
+            border-radius:50%;
+            border:2px solid #0f172a;
+            box-shadow:0 0 10px rgba(34,197,94,0.9);
+          "></div>
+        `
+      })
+    }).addTo(map);
+  }
+}
+function setupDirectionsUI() {
+  document.addEventListener("keydown", (e) => {
+    if (e.key.toLowerCase() === "d") {
+      alert("Click on the map to set a destination.");
+      map.once("click", (ev) => {
+        startDirectionsTo(ev.latlng.lat, ev.latlng.lng);
+      });
+    }
+  });
+}
+
+async function startDirectionsTo(destLat, destLng, mode = "driving") {
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    const start = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    const end = { lat: destLat, lng: destLng };
+    await drawRoute(start, end, mode);
+  });
+}
+
+async function drawRoute(start, end, mode = "driving") {
+  if (routeLayer) {
+    map.removeLayer(routeLayer);
+    routeLayer = null;
+  }
+
+  const url = `https://router.project-osrm.org/route/v1/${mode}/${start.lng},${start.lat};${end.lng},${end.lat}?overview=full&geometries=geojson`;
+
+  const res = await fetch(url);
+  const data = await res.json();
+
+  if (!data.routes?.length) return;
+
+  const coords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+
+  routeLayer = L.polyline(coords, {
+    color: "#8B5CF6",
+    weight: 5,
+    opacity: 0.9
+  }).addTo(map);
+
+  map.fitBounds(routeLayer.getBounds(), { padding: [40, 40] });
+}
+const notificationsPanel = document.getElementById("notificationsPanel");
+const notificationOverlay = document.getElementById("notificationOverlay");
+const notificationsList = document.getElementById("notificationsList");
+const profilePanel = document.getElementById("profilePanel");
+
+document.getElementById("navNotifications").onclick = () => {
+  notificationsPanel.classList.add("active");
+  notificationOverlay.classList.add("show");
+  loadNotifications();
+};
+
+// Close when clicking overlay
+notificationOverlay.onclick = () => {
+  notificationsPanel.classList.remove("active");
+  notificationOverlay.classList.remove("show");
+};
+
+// Close when clicking outside panel
+document.addEventListener("click", (e) => {
+  if (
+    notificationsPanel.classList.contains("active") &&
+    !notificationsPanel.contains(e.target) &&
+    !e.target.closest("#navNotifications") &&
+    e.target !== notificationOverlay
+  ) {
+    notificationsPanel.classList.remove("active");
+    notificationOverlay.classList.remove("show");
+  }
+ 
+  if (
+    profilePanel.classList.contains("active") &&
+    !profilePanel.contains(e.target) &&
+    !e.target.closest("#navProfile")
+  ) {
+    profilePanel.classList.remove("active");
+  }
+});
+
+// Close on ESC
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    notificationsPanel.classList.remove("active");
+    notificationOverlay.classList.remove("show");
+    profilePanel.classList.remove("active");
+  }
+});
+// 🔥 FIX: Add missing notifications loader
+async function loadNotifications() {
+  const { data, error } = await supabaseClient
+    .from("follows")
+    .select("id, requester_id, status")
+    .eq("receiver_id", currentUser.id)
+    .eq("status", "pending");
+
+  notificationsList.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    notificationsList.innerHTML = `
+      <div style="padding:12px;color:#aaa;">No notifications</div>
+    `;
+    return;
+  }
+
+  for (const req of data) {
+    const { data: profile } = await supabaseClient
+      .from("profiles")
+      .select("username, avatar_url")
+      .eq("id", req.requester_id)
+      .single();
+
+    const row = document.createElement("div");
+    row.style.padding = "12px";
+    row.style.borderBottom = "1px solid #222";
+    row.style.display = "flex";
+    row.style.alignItems = "center";
+    row.style.gap = "10px";
+
+    row.innerHTML = `
+      <img src="${profile.avatar_url || "https://placehold.co/40"}"
+           style="width:40px;height:40px;border-radius:50%;object-fit:cover;">
+      <div style="flex:1;">
+        <div style="font-size:14px;font-weight:bold;">${profile.username}</div>
+        <div style="font-size:12px;color:#aaa;">sent you a friend request</div>
+      </div>
+      <button class="btn btn-primary" id="accept_${req.id}">Accept</button>
+      <button class="btn btn-secondary" id="decline_${req.id}">Decline</button>
+    `;
+
+    notificationsList.appendChild(row);
+
+    document.getElementById(`accept_${req.id}`).onclick = async () => {
+      await acceptFriendRequest(req.id);
+      loadNotifications();
+    };
+
+    document.getElementById(`decline_${req.id}`).onclick = async () => {
+      await declineFriendRequest(req.id);
+      loadNotifications();
+    };
+  }
+}
+function showTypingIndicator(isTyping, friendName) {
+  const el = document.getElementById("typingIndicator");
+  const textEl = document.getElementById("typingIndicatorText");
+  if (!el || !textEl) return;
+  el.style.display = isTyping ? "flex" : "none";
+  textEl.textContent = isTyping ? `${friendName} is typing...` : "";
+}
+function cleanupChatUI() {
+  isCurrentlyTyping = false;
+  typingTimeout = null;
+  activeChatFriendId = null;
+
+  if (typingChannel) {
+    supabaseClient.removeChannel(typingChannel);
+    typingChannel = null;
+  }
+
+  if (chatListener) {
+    supabaseClient.removeChannel(chatListener);
+    chatListener = null;
+  }
+
+  const el = document.getElementById("typingIndicator");
+  if (el) el.style.display = "none";
+}
+</script>
+</body>
+</html>
+V.0.35
